@@ -43,7 +43,12 @@ const MIRA_VIDEOS_WEBM = [mira1Asset.url, miraSleepyAsset.url, miraWiggleAsset.u
 const isAppleWebkit = () => {
   if (typeof navigator === 'undefined') return false;
   const ua = navigator.userAgent;
-  return /Safari/.test(ua) && !/Chrome|Chromium|Android|CriOS|FxiOS|Edg/.test(ua);
+  // All iOS/iPadOS browsers use WebKit (HEVC-alpha), incl. Chrome/Firefox on iOS
+  const isIOS = /iPad|iPhone|iPod/.test(ua) ||
+    (/Macintosh/.test(ua) && typeof document !== 'undefined' && 'ontouchend' in document);
+  if (isIOS) return true;
+  // Desktop Safari on macOS
+  return /Safari/.test(ua) && !/Chrome|Chromium|Android|CriOS|FxiOS|Edg|OPR/.test(ua);
 };
 
 const MIRA_VIDEOS = isAppleWebkit() ? MIRA_VIDEOS_MP4 : MIRA_VIDEOS_WEBM;
