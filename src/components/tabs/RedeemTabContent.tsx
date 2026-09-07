@@ -1,13 +1,14 @@
 import { useState, useEffect } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import { motion } from "framer-motion";
-import { ArrowRightLeft } from "lucide-react";
+import { ArrowRightLeft, ChevronDown } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useTranslation } from "react-i18next";
 const midasbuyLogo = "/lovable-uploads/b032faed-8af8-43c2-90b8-b20597ef2781.png";
 import gamesPagesBackground from "@/assets/games-pages-bg.png";
 import vipRedeemLogo from "@/assets/vip-redeem-logo.png";
 import PromotionCarouselBanner from "@/components/PromotionCarouselBanner";
+import { eventsFaqs } from "@/data/eventsContent";
 interface RedeemTabContentProps {
   gameBrand?: string;
   onOpenPlayerIdModal?: () => void;
@@ -23,6 +24,7 @@ const RedeemTabContent = ({ gameBrand = 'PUBG MOBILE', onOpenPlayerIdModal, save
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isRateLimited, setIsRateLimited] = useState(false);
   const [rateLimitEndTime, setRateLimitEndTime] = useState<Date | null>(null);
+  const [openFaq, setOpenFaq] = useState<number | null>(null);
 
   // About section headline (some locales split into 3 parts)
   const paySafeLine1 = t('redeemTab.paySafeLine1', 'PAY SAFE, FAST AND');
