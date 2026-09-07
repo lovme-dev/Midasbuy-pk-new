@@ -243,7 +243,21 @@ const RedeemTabContent = ({ gameBrand = 'PUBG MOBILE', onOpenPlayerIdModal, save
                         {t('redeemTab.playerIdLabel', 'Player ID')}:{savedPlayerId}
                       </span>
                     </span>
-                    <ArrowRightLeft className="w-6 h-6 flex-shrink-0 text-white md:w-3.5 md:h-3.5 md:text-blue-400" />
+                    {/* Custom swap arrow matching reference screenshot */}
+                    <svg
+                      className="w-5 h-5 flex-shrink-0 text-white md:w-3.5 md:h-3.5 md:text-blue-400"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.5"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    >
+                      <path d="M18 7H6" />
+                      <path d="M9 4L6 7L9 10" />
+                      <path d="M6 17H18" />
+                      <path d="M15 14L18 17L15 20" />
+                    </svg>
                   </button>
                 ) : user ? (
                   <button
