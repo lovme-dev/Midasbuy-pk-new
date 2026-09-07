@@ -146,7 +146,7 @@ const allVideosData = [
     views: "1.9k",
     duration: "00:01:32",
     date: "Jul 6",
-    youtubeUrl: "https://www.youtube.com/watch?v=dQw4w9WgXcQ"
+    youtubeUrl: "https://youtu.be/R48fEIuFV8I"
   },
   {
     id: "video-015",
@@ -155,7 +155,7 @@ const allVideosData = [
     views: "1.9k",
     duration: "00:01:30",
     date: "Jul 6",
-    youtubeUrl: "https://www.youtube.com/watch?v=dQw4w9WgXcQ"
+    youtubeUrl: "https://youtu.be/OAHuY8yQTJ0"
   },
   {
     id: "video-016",
@@ -164,7 +164,7 @@ const allVideosData = [
     views: "1.3k",
     duration: "00:01:07",
     date: "Jul 6",
-    youtubeUrl: "https://www.youtube.com/watch?v=dQw4w9WgXcQ"
+    youtubeUrl: "https://youtu.be/Cz1psrJoQT4"
   },
   // Row 3
   {
@@ -176,7 +176,7 @@ const allVideosData = [
     views: "693",
     duration: "00:01:32",
     date: "Jul 7",
-    youtubeUrl: "https://www.youtube.com/watch?v=dQw4w9WgXcQ"
+    youtubeUrl: "https://youtu.be/lcmzECMldQY"
   },
   {
     id: "video-018",
@@ -185,7 +185,7 @@ const allVideosData = [
     views: "477",
     duration: "00:01:36",
     date: "Jul 6",
-    youtubeUrl: "https://www.youtube.com/watch?v=dQw4w9WgXcQ"
+    youtubeUrl: "https://youtu.be/nbTWBfZTvJY"
   },
   {
     id: "video-019",
@@ -194,7 +194,7 @@ const allVideosData = [
     views: "373",
     duration: "00:01:14",
     date: "Jul 6",
-    youtubeUrl: "https://www.youtube.com/watch?v=dQw4w9WgXcQ"
+    youtubeUrl: "https://youtu.be/1Dd4sOCBTWM"
   },
   {
     id: "video-020",
@@ -203,7 +203,7 @@ const allVideosData = [
     views: "262",
     duration: "00:01:40",
     date: "Jul 6",
-    youtubeUrl: "https://www.youtube.com/watch?v=dQw4w9WgXcQ"
+    youtubeUrl: "https://youtu.be/dls5BydCmNc"
   },
   // Row 4
   {
@@ -213,7 +213,7 @@ const allVideosData = [
     views: "191",
     duration: "00:01:55",
     date: "Jul 6",
-    youtubeUrl: "https://www.youtube.com/watch?v=dQw4w9WgXcQ"
+    youtubeUrl: "https://youtu.be/q8WrN99rUEM"
   },
   {
     id: "video-022",
@@ -222,7 +222,7 @@ const allVideosData = [
     views: "170",
     duration: "00:03:58",
     date: "Jul 6",
-    youtubeUrl: "https://www.youtube.com/watch?v=dQw4w9WgXcQ"
+    youtubeUrl: "https://youtu.be/BhI05cdC53c"
   },
   {
     id: "video-023",
@@ -231,7 +231,7 @@ const allVideosData = [
     views: "166",
     duration: "00:01:37",
     date: "Jul 6",
-    youtubeUrl: "https://www.youtube.com/watch?v=dQw4w9WgXcQ"
+    youtubeUrl: "https://youtu.be/71MrpFTCppw"
   },
   {
     id: "video-024",
@@ -240,7 +240,7 @@ const allVideosData = [
     views: "145",
     duration: "00:03:31",
     date: "Jul 6",
-    youtubeUrl: "https://www.youtube.com/watch?v=dQw4w9WgXcQ"
+    youtubeUrl: "https://youtu.be/R48fEIuFV8I"
   },
 ];
 
