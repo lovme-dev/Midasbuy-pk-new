@@ -300,36 +300,34 @@ const RedeemTabContent = ({ gameBrand = 'PUBG MOBILE', onOpenPlayerIdModal, save
                   className="relative rounded-lg"
                   style={{ background: 'linear-gradient(180deg, #9ba3b3 0%, #737c8d 100%)' }}
                 >
-                  <div className="overflow-hidden rounded-lg">
-                    {/* VIP banner */}
-                    <div className="flex items-center h-8 pl-11 pr-3 md:h-5 md:pl-8 md:pr-2">
-                      <span className="text-white text-base md:text-[9px] font-medium">
-                        {t('redeemTab.extraUcText', 'Redeem can get extra 3~7% UC')}
-                      </span>
-                    </div>
-                    {/* Input - only this part gets the red error border */}
-                    <div
-                      className={`transition-colors ${
-                        errorMessage
-                          ? 'border border-red-500/70'
-                          : 'border border-transparent border-t-gray-600/30'
-                      }`}
-                    >
-                      <input
-                        type="text"
-                        value={redeemCode}
-                        onChange={(e) => {
-                          // Limit to 35 characters max to prevent multiple codes
-                          const value = e.target.value.slice(0, 35);
-                          setRedeemCode(value);
-                          setErrorMessage("");
-                          setSuccessMessage("");
-                        }}
-                        maxLength={20}
-                        placeholder={t('redeemTab.pleaseEnterRedeemCode', 'Please enter a redeem code')}
-                        className="w-full h-11 px-4 bg-[#1a2235] text-white text-[15px] placeholder-gray-500 focus:outline-none md:h-auto md:px-3 md:py-2 md:text-xs"
-                      />
-                    </div>
+                  {/* VIP banner */}
+                  <div className="flex items-center h-8 pl-11 pr-3 rounded-t-lg md:h-5 md:pl-8 md:pr-2">
+                    <span className="text-white text-base md:text-[9px] font-medium">
+                      {t('redeemTab.extraUcText', 'Redeem can get extra 3~7% UC')}
+                    </span>
+                  </div>
+                  {/* Input - only this part gets the red error border */}
+                  <div
+                    className={`transition-colors rounded-b-lg ${
+                      errorMessage
+                        ? 'border-l border-r border-b border-red-500/70'
+                        : 'border-0'
+                    }`}
+                  >
+                    <input
+                      type="text"
+                      value={redeemCode}
+                      onChange={(e) => {
+                        // Limit to 35 characters max to prevent multiple codes
+                        const value = e.target.value.slice(0, 35);
+                        setRedeemCode(value);
+                        setErrorMessage("");
+                        setSuccessMessage("");
+                      }}
+                      maxLength={20}
+                      placeholder={t('redeemTab.pleaseEnterRedeemCode', 'Please enter a redeem code')}
+                      className="w-full h-11 px-4 bg-[#1a2235] text-white text-[15px] placeholder-gray-500 focus:outline-none rounded-b-lg md:h-auto md:px-3 md:py-2 md:text-xs"
+                    />
                   </div>
 
                   {/* VIP icon (not clipped) */}
