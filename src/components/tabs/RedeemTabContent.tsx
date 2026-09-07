@@ -243,7 +243,21 @@ const RedeemTabContent = ({ gameBrand = 'PUBG MOBILE', onOpenPlayerIdModal, save
                         {t('redeemTab.playerIdLabel', 'Player ID')}:{savedPlayerId}
                       </span>
                     </span>
-                    <ArrowRightLeft className="w-6 h-6 flex-shrink-0 text-white md:w-3.5 md:h-3.5 md:text-blue-400" />
+                    {/* Custom swap arrow matching reference screenshot */}
+                    <svg
+                      className="w-5 h-5 flex-shrink-0 text-white md:w-3.5 md:h-3.5 md:text-blue-400"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.5"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    >
+                      <path d="M18 7H6" />
+                      <path d="M9 4L6 7L9 10" />
+                      <path d="M6 17H18" />
+                      <path d="M15 14L18 17L15 20" />
+                    </svg>
                   </button>
                 ) : user ? (
                   <button
@@ -281,33 +295,41 @@ const RedeemTabContent = ({ gameBrand = 'PUBG MOBILE', onOpenPlayerIdModal, save
                   </h3>
                 </div>
                 
-                {/* VIP Banner + input are a single control; error state outlines the full control. */}
+                {/* VIP Banner + input: error border wraps input only, not the banner. */}
                 <div
-                  className={`relative rounded-lg border-2 transition-colors ${errorMessage ? 'border-red-500' : 'border-transparent'}`}
+                  className="relative rounded-lg"
                   style={{ background: 'linear-gradient(180deg, #9ba3b3 0%, #737c8d 100%)' }}
                 >
-                  {/* Clip the banner+input, but keep the VIP icon visible outside */}
-                  <div className="overflow-hidden rounded-md">
+                  <div className="overflow-hidden rounded-lg">
+                    {/* VIP banner */}
                     <div className="flex items-center h-8 pl-11 pr-3 md:h-5 md:pl-8 md:pr-2">
-                      <span className="text-white text-[15px] md:text-[9px] font-medium">
+                      <span className="text-white text-base md:text-[9px] font-medium">
                         {t('redeemTab.extraUcText', 'Redeem can get extra 3~7% UC')}
                       </span>
                     </div>
-                    {/* Input - connected to VIP banner */}
-                    <input
-                      type="text"
-                      value={redeemCode}
-                      onChange={(e) => {
-                        // Limit to 35 characters max to prevent multiple codes
-                        const value = e.target.value.slice(0, 35);
-                        setRedeemCode(value);
-                        setErrorMessage("");
-                        setSuccessMessage("");
-                      }}
-                      maxLength={20}
-                      placeholder={t('redeemTab.pleaseEnterRedeemCode', 'Please enter a redeem code')}
-                      className="w-full h-11 px-4 bg-[#1a2235] text-white text-[15px] placeholder-gray-500 focus:outline-none border-t border-gray-600/30 md:h-auto md:px-3 md:py-2 md:text-xs"
-                    />
+                    {/* Input - only this part gets the red error border */}
+                    <div
+                      className={`transition-colors ${
+                        errorMessage
+                          ? 'border border-red-500/70'
+                          : 'border border-transparent border-t-gray-600/30'
+                      }`}
+                    >
+                      <input
+                        type="text"
+                        value={redeemCode}
+                        onChange={(e) => {
+                          // Limit to 35 characters max to prevent multiple codes
+                          const value = e.target.value.slice(0, 35);
+                          setRedeemCode(value);
+                          setErrorMessage("");
+                          setSuccessMessage("");
+                        }}
+                        maxLength={20}
+                        placeholder={t('redeemTab.pleaseEnterRedeemCode', 'Please enter a redeem code')}
+                        className="w-full h-11 px-4 bg-[#1a2235] text-white text-[15px] placeholder-gray-500 focus:outline-none md:h-auto md:px-3 md:py-2 md:text-xs"
+                      />
+                    </div>
                   </div>
 
                   {/* VIP icon (not clipped) */}
