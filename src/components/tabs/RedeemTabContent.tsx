@@ -220,7 +220,9 @@ const RedeemTabContent = ({ gameBrand = 'PUBG MOBILE', onOpenPlayerIdModal, save
                     1
                   </span>
                   <h3 className="text-white font-semibold text-base md:text-sm tracking-wide">
-                    {t('redeemTab.signInEnterPlayerId', 'ENTER PLAYER ID')}
+                    {savedPlayerId
+                      ? t('redeemTab.enterPlayerIdTitle', 'ENTER PLAYER ID')
+                      : t('redeemTab.signInEnterPlayerId', 'SIGN IN & ENTER PLAYER ID')}
                   </h3>
                 </div>
                 
