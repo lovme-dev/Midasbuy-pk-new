@@ -1,13 +1,14 @@
 import { useState, useEffect } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import { motion } from "framer-motion";
-import { ArrowRightLeft } from "lucide-react";
+import { ArrowRightLeft, ChevronDown } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useTranslation } from "react-i18next";
 const midasbuyLogo = "/lovable-uploads/b032faed-8af8-43c2-90b8-b20597ef2781.png";
 import gamesPagesBackground from "@/assets/games-pages-bg.png";
 import vipRedeemLogo from "@/assets/vip-redeem-logo.png";
 import PromotionCarouselBanner from "@/components/PromotionCarouselBanner";
+import { eventsFaqs } from "@/data/eventsContent";
 interface RedeemTabContentProps {
   gameBrand?: string;
   onOpenPlayerIdModal?: () => void;
@@ -23,6 +24,7 @@ const RedeemTabContent = ({ gameBrand = 'PUBG MOBILE', onOpenPlayerIdModal, save
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isRateLimited, setIsRateLimited] = useState(false);
   const [rateLimitEndTime, setRateLimitEndTime] = useState<Date | null>(null);
+  const [openFaq, setOpenFaq] = useState<number | null>(null);
 
   // About section headline (some locales split into 3 parts)
   const paySafeLine1 = t('redeemTab.paySafeLine1', 'PAY SAFE, FAST AND');
@@ -478,6 +480,48 @@ const RedeemTabContent = ({ gameBrand = 'PUBG MOBILE', onOpenPlayerIdModal, save
               <div className="absolute top-7 right-18 w-0.5 h-1.5 md:w-1 md:h-2 bg-orange-400/40 -rotate-12"></div>
               <div className="absolute bottom-4 right-14 w-1 h-1.5 md:w-1.5 md:h-2 bg-teal-400/50 rotate-45"></div>
             </div>
+          </div>
+        </motion.div>
+
+        {/* FAQ */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.4 }}
+          className="pt-4 space-y-3"
+        >
+          <h3 className="text-white font-bold text-sm md:text-base tracking-wide">
+            {t('redeemTab.faq', 'FAQ')}
+          </h3>
+
+          <div className="space-y-3">
+            {eventsFaqs.map((item, index) => (
+              <div
+                key={item.question}
+                className="bg-midasbuy-navy/40 rounded-xl overflow-hidden"
+              >
+                <button
+                  type="button"
+                  onClick={() => setOpenFaq(openFaq === index ? null : index)}
+                  className="w-full flex items-start gap-3 px-4 py-4 text-left hover:bg-white/5 transition-colors"
+                >
+                  <span className="mt-1.5 w-2.5 h-2.5 rotate-45 bg-[#2b7fff] flex-shrink-0" />
+                  <h3 className="flex-1 text-white text-sm md:text-base">
+                    {item.question}
+                  </h3>
+                  <ChevronDown
+                    className={`w-4 h-4 text-gray-400 flex-shrink-0 mt-1 transition-transform ${
+                      openFaq === index ? "rotate-180" : ""
+                    }`}
+                  />
+                </button>
+                {openFaq === index && (
+                  <p className="px-4 pb-4 pl-11 text-xs md:text-sm text-gray-300 leading-relaxed">
+                    {item.answer}
+                  </p>
+                )}
+              </div>
+            ))}
           </div>
         </motion.div>
       </div>
