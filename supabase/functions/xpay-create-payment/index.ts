@@ -25,6 +25,7 @@ interface PaymentRequest {
   packageId?: string;
   successUrl: string;
   cancelUrl: string;
+  paymentMethodType?: "card" | "easypaisa";
 }
 
 const bytesToHex = (bytes: Uint8Array): string =>
@@ -42,11 +43,31 @@ serve(async (req) => {
   }
 
   try {
-    const XPAY_SECRET_KEY = Deno.env.get("XPAY_SECRET_KEY");
-    const XPAY_ACCOUNT_ID = Deno.env.get("XPAY_ACCOUNT_ID");
-    const XPAY_API_SIGNATURE_SECRET = Deno.env.get("XPAY_API_SIGNATURE_SECRET");
     const SUPABASE_URL = Deno.env.get("SUPABASE_URL");
     const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+
+    const body: PaymentRequest = await req.json();
+    const isEasypaisa = (body.paymentMethodType || "card").toLowerCase() === "easypaisa";
+
+    console.log("Payment request received:", {
+      orderId: body.orderId,
+      amount: body.amount,
+      currency: body.currency,
+      productName: body.productName,
+      method: isEasypaisa ? "easypaisa" : "card",
+    });
+
+    // Easypaisa is a SEPARATE XPay account. Never fall back to the card keys —
+    // the card account is not wallet-enabled and would decline wallet payments.
+    const XPAY_SECRET_KEY = isEasypaisa
+      ? Deno.env.get("EASYPAISA_XPAY_SECRET_KEY")
+      : Deno.env.get("XPAY_SECRET_KEY");
+    const XPAY_ACCOUNT_ID = isEasypaisa
+      ? Deno.env.get("EASYPAISA_XPAY_ACCOUNT_ID")
+      : Deno.env.get("XPAY_ACCOUNT_ID");
+    const XPAY_API_SIGNATURE_SECRET = isEasypaisa
+      ? Deno.env.get("EASYPAISA_XPAY_API_SIGNATURE_SECRET")
+      : Deno.env.get("XPAY_API_SIGNATURE_SECRET");
 
     // Server-side kill switch
     try {
@@ -55,12 +76,17 @@ serve(async (req) => {
         const { data: pm } = await admin
           .from("payment_method_settings")
           .select("enabled")
-          .in("method_key", ["xpay", "stripe_card"])
+          .in("method_key", isEasypaisa ? ["easypaisa"] : ["xpay", "stripe_card"])
           .eq("enabled", true)
           .limit(1);
         if (!pm || pm.length === 0) {
           return new Response(
-            JSON.stringify({ success: false, error: "Card payments are currently disabled by the admin." }),
+            JSON.stringify({
+              success: false,
+              error: isEasypaisa
+                ? "Easypaisa payments are currently disabled by the admin."
+                : "Card payments are currently disabled by the admin.",
+            }),
             { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" } }
           );
         }
@@ -68,20 +94,17 @@ serve(async (req) => {
     } catch (_e) {}
 
     if (!XPAY_SECRET_KEY || !XPAY_ACCOUNT_ID || !XPAY_API_SIGNATURE_SECRET) {
-      console.error("Missing XPay configuration");
-      return new Response(JSON.stringify({ success: false, error: "Payment service not configured" }), {
-        status: 500,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
+      console.error(`Missing XPay configuration for method: ${isEasypaisa ? "easypaisa" : "card"}`);
+      return new Response(
+        JSON.stringify({
+          success: false,
+          error: isEasypaisa
+            ? "Easypaisa payment account is not configured"
+            : "Payment service not configured",
+        }),
+        { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } },
+      );
     }
-
-    const body: PaymentRequest = await req.json();
-    console.log("Payment request received:", {
-      orderId: body.orderId,
-      amount: body.amount,
-      currency: body.currency,
-      productName: body.productName,
-    });
 
     // Validate required fields
     if (!body.amount || !body.currency || !body.orderId || !body.customerEmail) {
@@ -185,6 +208,9 @@ serve(async (req) => {
         original_currency: currency,
         original_amount: body.amount,
       },
+      // XPay expects a SINGLE string here: "card" | "bank" | "token".
+      // Wallets (including Easypaisa) are "bank".
+      payment_method_types: isEasypaisa ? "bank" : "card",
       success_url: successUrl.toString(),
     };
 
@@ -245,7 +271,7 @@ serve(async (req) => {
       .insert({
         user_id: userId || "00000000-0000-0000-0000-000000000000",
         transaction_id: body.orderId,
-        payment_method: "xpay_card",
+        payment_method: isEasypaisa ? "xpay_easypaisa" : "xpay_card",
         status: "pending",
         price: userOriginalAmount,           // Original user amount (e.g., 50 RUB)
         currency_code: userOriginalCurrency, // Original user currency (e.g., "RUB")
