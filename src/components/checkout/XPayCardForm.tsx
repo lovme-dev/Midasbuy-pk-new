@@ -30,10 +30,61 @@ interface XPayCardFormProps {
   packageId?: string;
   onSuccess: (details: any) => void;
   onError: (error: string) => void;
+  /** Which XPay account/flow to use. Easypaisa is a wallet on a separate account. */
+  paymentMethodType?: 'card' | 'easypaisa';
 }
 
+// Easypaisa (wallet) specific messages — never show card copy on this branch
+const getEasypaisaErrorMessage = (errorMessage: string): string => {
+  const lowerError = (errorMessage || '').toLowerCase();
+
+  if (lowerError.includes('insufficient') || lowerError.includes('balance')) {
+    return 'Insufficient balance in your Easypaisa account. Please top up and try again.';
+  }
+
+  if (
+    lowerError.includes('cnic') ||
+    lowerError.includes('mobile') ||
+    lowerError.includes('msisdn') ||
+    lowerError.includes('account not found') ||
+    lowerError.includes('invalid account')
+  ) {
+    return 'Please check your Easypaisa mobile number and the last 6 digits of your CNIC, then try again.';
+  }
+
+  if (lowerError.includes('timeout') || lowerError.includes('expired') || lowerError.includes('timed out')) {
+    return 'The Easypaisa approval request timed out. Please retry and approve the request in your Easypaisa app.';
+  }
+
+  if (lowerError.includes('cancel') || lowerError.includes('declined') || lowerError.includes('rejected')) {
+    return 'The Easypaisa payment was not approved. Please retry and confirm the request in your Easypaisa app.';
+  }
+
+  if (lowerError.includes('network') || lowerError.includes('connection')) {
+    return 'Network error. Please check your internet connection and try again.';
+  }
+
+  if (lowerError.includes('not configured')) {
+    return 'Easypaisa is temporarily unavailable. Please try another payment method.';
+  }
+
+  if (errorMessage && errorMessage.length > 0) {
+    return `Easypaisa payment failed: ${errorMessage}. Please try again.`;
+  }
+
+  return 'Easypaisa payment could not be completed. Please try again or contact support.';
+};
+
 // User-friendly error messages for common payment errors
-const getFriendlyErrorMessage = (errorMessage: string, declineCode?: string): string => {
+const getFriendlyErrorMessage = (
+  errorMessage: string,
+  declineCode?: string,
+  method: 'card' | 'easypaisa' = 'card'
+): string => {
+  if (method === 'easypaisa') {
+    return getEasypaisaErrorMessage(errorMessage);
+  }
+
   const lowerError = errorMessage.toLowerCase();
   const lowerDecline = (declineCode || '').toLowerCase();
   
@@ -122,8 +173,10 @@ const XPayCardFormInner = forwardRef<XPayCardFormRef, XPayCardFormPropsExtended>
   saveCard = false,
   userId,
   onCardSaved,
-  onCardComplete
+  onCardComplete,
+  paymentMethodType = 'card'
 }, ref) => {
+  const isEasypaisa = paymentMethodType === 'easypaisa';
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [isReady, setIsReady] = useState(false);
@@ -142,22 +195,35 @@ const XPayCardFormInner = forwardRef<XPayCardFormRef, XPayCardFormPropsExtended>
   }), [isReady, loading, isCardComplete]);
 
   // Payment options - plain object like the working project
-  const paymentOptions = {
+  // SDK types only declare card/jazzcash; the live element accepts 'easypaisa'.
+  const paymentOptions: any = {
     override: true,
-    fields: {
-      creditCard: {
-        placeholder: "1234 1234 1234 1234",
-        label: "Card Number",
-      },
-      exp: {
-        placeholder: "MM/YY",
-        label: "Expiry Date",
-      },
-      cvc: {
-        placeholder: "CVC",
-        label: "Security Code",
-      },
-    },
+    ...(isEasypaisa ? { paymentMethods: ['easypaisa'] } : {}),
+    fields: isEasypaisa
+      ? {
+          mobileNumber: {
+            placeholder: "03XXXXXXXXX",
+            label: "Easypaisa Mobile Number",
+          },
+          cnic: {
+            placeholder: "Last 6 digits of CNIC",
+            label: "CNIC (last 6 digits)",
+          },
+        }
+      : {
+          creditCard: {
+            placeholder: "1234 1234 1234 1234",
+            label: "Card Number",
+          },
+          exp: {
+            placeholder: "MM/YY",
+            label: "Expiry Date",
+          },
+          cvc: {
+            placeholder: "CVC",
+            label: "Security Code",
+          },
+        },
     style: {
       ".input": {
         "font-family": "'Inter', sans-serif",
@@ -244,6 +310,7 @@ const XPayCardFormInner = forwardRef<XPayCardFormRef, XPayCardFormPropsExtended>
           productCode,
           playerId,
           packageId,
+          paymentMethodType,
           successUrl: `${window.location.origin}/thank-you?orderId=${orderId}`,
           cancelUrl: `${window.location.origin}/payment/failed?orderId=${orderId}&reason=3DS_cancelled`,
         },
@@ -276,7 +343,7 @@ const XPayCardFormInner = forwardRef<XPayCardFormRef, XPayCardFormPropsExtended>
       };
 
       const confirmResult = await xpay.confirmPayment(
-        "card",
+        isEasypaisa ? "easypaisa" : "card",
         clientSecret,
         customer,
         encryptionKey
@@ -334,7 +401,7 @@ const XPayCardFormInner = forwardRef<XPayCardFormRef, XPayCardFormPropsExtended>
         paymentIntentId,
         amount,
         currency,
-        paymentMethod: "Credit Card",
+        paymentMethod: isEasypaisa ? "Easypaisa" : "Credit Card",
         date: new Date().toLocaleString('en-PK', { 
           dateStyle: 'medium', 
           timeStyle: 'short' 
@@ -348,14 +415,16 @@ const XPayCardFormInner = forwardRef<XPayCardFormRef, XPayCardFormPropsExtended>
       // Card actually failed (3DS decline, card decline, network error).
       // Mark the pending order as `failed` so admin panel doesn't show it as pending forever.
       // NO refund email + NO admin push here — the customer was never charged.
-      if (!paymentWasConfirmed) {
+      // Only sync status when an order record actually exists. If the intent
+      // creation itself failed there is no order yet and the call 404s.
+      if (!paymentWasConfirmed && paymentIntentId) {
         try {
           await supabase.functions.invoke('mark-order-cancelled', {
             body: {
               transactionId: orderId,
               paymentIntentId,
               targetStatus: 'failed',
-              reason: err?.message || 'card_confirm_failed',
+              reason: err?.message || (isEasypaisa ? 'easypaisa_confirm_failed' : 'card_confirm_failed'),
             },
           });
         } catch (cancelErr) {
@@ -363,7 +432,7 @@ const XPayCardFormInner = forwardRef<XPayCardFormRef, XPayCardFormPropsExtended>
         }
       }
 
-      const errorMessage = getFriendlyErrorMessage(err.message || '');
+      const errorMessage = getFriendlyErrorMessage(err.message || '', undefined, paymentMethodType);
       setError(errorMessage);
       onError(errorMessage);
     } finally {
