@@ -30,10 +30,61 @@ interface XPayCardFormProps {
   packageId?: string;
   onSuccess: (details: any) => void;
   onError: (error: string) => void;
+  /** Which XPay account/flow to use. Easypaisa is a wallet on a separate account. */
+  paymentMethodType?: 'card' | 'easypaisa';
 }
 
+// Easypaisa (wallet) specific messages — never show card copy on this branch
+const getEasypaisaErrorMessage = (errorMessage: string): string => {
+  const lowerError = (errorMessage || '').toLowerCase();
+
+  if (lowerError.includes('insufficient') || lowerError.includes('balance')) {
+    return 'Insufficient balance in your Easypaisa account. Please top up and try again.';
+  }
+
+  if (
+    lowerError.includes('cnic') ||
+    lowerError.includes('mobile') ||
+    lowerError.includes('msisdn') ||
+    lowerError.includes('account not found') ||
+    lowerError.includes('invalid account')
+  ) {
+    return 'Please check your Easypaisa mobile number and the last 6 digits of your CNIC, then try again.';
+  }
+
+  if (lowerError.includes('timeout') || lowerError.includes('expired') || lowerError.includes('timed out')) {
+    return 'The Easypaisa approval request timed out. Please retry and approve the request in your Easypaisa app.';
+  }
+
+  if (lowerError.includes('cancel') || lowerError.includes('declined') || lowerError.includes('rejected')) {
+    return 'The Easypaisa payment was not approved. Please retry and confirm the request in your Easypaisa app.';
+  }
+
+  if (lowerError.includes('network') || lowerError.includes('connection')) {
+    return 'Network error. Please check your internet connection and try again.';
+  }
+
+  if (lowerError.includes('not configured')) {
+    return 'Easypaisa is temporarily unavailable. Please try another payment method.';
+  }
+
+  if (errorMessage && errorMessage.length > 0) {
+    return `Easypaisa payment failed: ${errorMessage}. Please try again.`;
+  }
+
+  return 'Easypaisa payment could not be completed. Please try again or contact support.';
+};
+
 // User-friendly error messages for common payment errors
-const getFriendlyErrorMessage = (errorMessage: string, declineCode?: string): string => {
+const getFriendlyErrorMessage = (
+  errorMessage: string,
+  declineCode?: string,
+  method: 'card' | 'easypaisa' = 'card'
+): string => {
+  if (method === 'easypaisa') {
+    return getEasypaisaErrorMessage(errorMessage);
+  }
+
   const lowerError = errorMessage.toLowerCase();
   const lowerDecline = (declineCode || '').toLowerCase();
   
