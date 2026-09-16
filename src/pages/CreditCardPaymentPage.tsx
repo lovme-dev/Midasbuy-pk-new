@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { useSearchParams, useNavigate } from 'react-router-dom';
+import { useSearchParams, useNavigate, useLocation } from 'react-router-dom';
 import { CheckCircle, ChevronRight, ChevronDown, Trash2, X, Loader2 } from 'lucide-react';
 import shieldIcon from '@/assets/shield-secure-icon.png';
 import visaIcon from '@/assets/cards/visa.png';
@@ -89,6 +89,9 @@ const convertToPKR = (amount: number | string, fromCurrency: string): number => 
 const CreditCardPaymentPage: React.FC = () => {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
+  const location = useLocation();
+  // /pay/easypaisa renders the same flow but on the separate Easypaisa XPay account
+  const isEasypaisa = location.pathname.includes('easypaisa');
   const [currentStep, setCurrentStep] = useState<1 | 2 | 3 | 4>(1);
   const [orderExpanded, setOrderExpanded] = useState(false);
   const [selectedMethod, setSelectedMethod] = useState<'saved' | 'new'>('new');
@@ -559,7 +562,7 @@ const CreditCardPaymentPage: React.FC = () => {
             {/* CARD INFO CARD */}
             <section className="bg-white rounded-md shadow-sm overflow-hidden mt-3 lg:mt-0">
               <div className="px-4 lg:px-6 py-3 lg:py-4 border-b border-gray-50 bg-gray-50/20">
-                <h2 className="text-[12px] lg:text-[14px] font-bold text-gray-800 tracking-tight uppercase">CARD INFO</h2>
+                <h2 className="text-[12px] lg:text-[14px] font-bold text-gray-800 tracking-tight uppercase">{isEasypaisa ? 'EASYPAISA INFO' : 'CARD INFO'}</h2>
               </div>
 
               {/* Saved Card Option - HIDDEN (Cards are no longer saved/shown) */}
@@ -580,11 +583,11 @@ const CreditCardPaymentPage: React.FC = () => {
                       className="w-4 h-4 accent-blue-600 cursor-pointer" 
                     />
                     <label htmlFor="new" className={`text-[12px] lg:text-[14px] font-bold cursor-pointer ${selectedMethod === 'new' ? 'text-blue-700' : 'text-gray-800'}`}>
-                      Add a new card
+                      {isEasypaisa ? 'Pay with Easypaisa' : 'Add a new card'}
                     </label>
                   </div>
                   
-                  <div className="flex flex-wrap gap-1.5 items-center">
+                  <div className={`flex flex-wrap gap-1.5 items-center ${isEasypaisa ? 'hidden' : ''}`}>
                     <img src={visaIcon} className="h-4 lg:h-5 object-contain" alt="Visa" />
                     <img src={mastercardIcon} className="h-4 lg:h-5 object-contain" alt="Mastercard" />
                     <img src={amexIcon} className="h-4 lg:h-5 object-contain" alt="Amex" />
@@ -600,11 +603,13 @@ const CreditCardPaymentPage: React.FC = () => {
                     {/* XPay Card Form - Using XPayProvider pattern */}
                     {/* Payment is always processed in PKR for proper settlement */}
                     <XPayProvider
+                      method={isEasypaisa ? 'easypaisa' : 'card'}
                       email={orderInfo.email}
                       customerName={orderInfo.customerName || orderInfo.email?.split('@')[0] || 'Customer'}
                     >
                       <XPayCardForm
                         ref={xpayFormRef}
+                        paymentMethodType={isEasypaisa ? 'easypaisa' : 'card'}
                         amount={orderInfo.pkrAmount || convertToPKR(orderInfo.amount, orderInfo.currency || 'PKR')}
                         currency="PKR"
                         originalAmount={parseFloat(orderInfo.amount)}
@@ -713,7 +718,7 @@ const CreditCardPaymentPage: React.FC = () => {
                     <div className="pt-3 mt-2 border-t border-gray-100 flex items-center gap-2.5">
                       <img src={pciIcon} alt="PCI" className="h-4 lg:h-5 object-contain" />
                       <p className="text-[9px] lg:text-[11px] text-gray-400 font-medium leading-tight">
-                        Your Card Information is secured by PCI DSS compliant systems.
+                        {isEasypaisa ? 'Your payment is secured by PCI DSS compliant systems.' : 'Your Card Information is secured by PCI DSS compliant systems.'}
                       </p>
                     </div>
                   </div>
