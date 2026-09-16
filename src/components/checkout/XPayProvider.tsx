@@ -12,9 +12,11 @@ interface XPayProviderProps {
   children: ReactNode;
   email?: string;
   customerName?: string;
+  /** Which XPay account to load config for. Easypaisa uses a separate account. */
+  method?: 'card' | 'easypaisa';
 }
 
-export const XPayProvider = ({ children, email, customerName }: XPayProviderProps) => {
+export const XPayProvider = ({ children, email, customerName, method = 'card' }: XPayProviderProps) => {
   const [config, setConfig] = useState<XPayConfig | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
