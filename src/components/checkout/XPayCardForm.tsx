@@ -195,7 +195,8 @@ const XPayCardFormInner = forwardRef<XPayCardFormRef, XPayCardFormPropsExtended>
   }), [isReady, loading, isCardComplete]);
 
   // Payment options - plain object like the working project
-  const paymentOptions = {
+  // SDK types only declare card/jazzcash; the live element accepts 'easypaisa'.
+  const paymentOptions: any = {
     override: true,
     ...(isEasypaisa ? { paymentMethods: ['easypaisa'] } : {}),
     fields: isEasypaisa
