@@ -309,6 +309,7 @@ const XPayCardFormInner = forwardRef<XPayCardFormRef, XPayCardFormPropsExtended>
           productCode,
           playerId,
           packageId,
+          paymentMethodType,
           successUrl: `${window.location.origin}/thank-you?orderId=${orderId}`,
           cancelUrl: `${window.location.origin}/payment/failed?orderId=${orderId}&reason=3DS_cancelled`,
         },
@@ -341,7 +342,7 @@ const XPayCardFormInner = forwardRef<XPayCardFormRef, XPayCardFormPropsExtended>
       };
 
       const confirmResult = await xpay.confirmPayment(
-        "card",
+        isEasypaisa ? "easypaisa" : "card",
         clientSecret,
         customer,
         encryptionKey
@@ -413,14 +414,16 @@ const XPayCardFormInner = forwardRef<XPayCardFormRef, XPayCardFormPropsExtended>
       // Card actually failed (3DS decline, card decline, network error).
       // Mark the pending order as `failed` so admin panel doesn't show it as pending forever.
       // NO refund email + NO admin push here — the customer was never charged.
-      if (!paymentWasConfirmed) {
+      // Only sync status when an order record actually exists. If the intent
+      // creation itself failed there is no order yet and the call 404s.
+      if (!paymentWasConfirmed && paymentIntentId) {
         try {
           await supabase.functions.invoke('mark-order-cancelled', {
             body: {
               transactionId: orderId,
               paymentIntentId,
               targetStatus: 'failed',
-              reason: err?.message || 'card_confirm_failed',
+              reason: err?.message || (isEasypaisa ? 'easypaisa_confirm_failed' : 'card_confirm_failed'),
             },
           });
         } catch (cancelErr) {
@@ -428,7 +431,7 @@ const XPayCardFormInner = forwardRef<XPayCardFormRef, XPayCardFormPropsExtended>
         }
       }
 
-      const errorMessage = getFriendlyErrorMessage(err.message || '');
+      const errorMessage = getFriendlyErrorMessage(err.message || '', undefined, paymentMethodType);
       setError(errorMessage);
       onError(errorMessage);
     } finally {
