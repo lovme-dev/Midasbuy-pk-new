@@ -400,7 +400,7 @@ const XPayCardFormInner = forwardRef<XPayCardFormRef, XPayCardFormPropsExtended>
         paymentIntentId,
         amount,
         currency,
-        paymentMethod: "Credit Card",
+        paymentMethod: isEasypaisa ? "Easypaisa" : "Credit Card",
         date: new Date().toLocaleString('en-PK', { 
           dateStyle: 'medium', 
           timeStyle: 'short' 
