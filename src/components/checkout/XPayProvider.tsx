@@ -57,35 +57,52 @@ export const XPayProvider = ({ children, email, customerName, method = 'card' }:
     };
   }, [sdkReady]);
 
-  // Fetch config once SDK is ready
+  // Fetch config once SDK is ready (re-fetch when the method changes)
   useEffect(() => {
     if (!sdkReady) return;
 
+    let cancelled = false;
+
     const fetchConfig = async () => {
+      setLoading(true);
+      setError(null);
       try {
-        // Fetch XPay public config from edge function
-        const { data, error } = await supabase.functions.invoke('xpay-config');
-        
+        // Fetch XPay public config from edge function for the selected method
+        const { data, error } = await supabase.functions.invoke('xpay-config', {
+          body: { method },
+        });
+
         if (error || !data?.publishableKey) {
-          throw new Error('Could not load payment configuration');
+          throw new Error(
+            data?.error ||
+              (method === 'easypaisa'
+                ? 'Easypaisa payment account is not configured'
+                : 'Could not load payment configuration')
+          );
         }
-        
-        console.log('[XPayProvider] Config loaded successfully');
+
+        if (cancelled) return;
+        console.log('[XPayProvider] Config loaded successfully for', method);
         setConfig({
           publishableKey: data.publishableKey,
           accountId: data.accountId,
           hmacSecret: data.hmacSecret,
         });
       } catch (err: any) {
+        if (cancelled) return;
         console.error('[XPayProvider] Config error:', err);
         setError(err.message || 'Payment system unavailable');
       } finally {
-        setLoading(false);
+        if (!cancelled) setLoading(false);
       }
     };
 
     fetchConfig();
-  }, [sdkReady]);
+
+    return () => {
+      cancelled = true;
+    };
+  }, [sdkReady, method]);
 
   if (loading) {
     return (
