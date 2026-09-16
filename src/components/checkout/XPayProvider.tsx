@@ -122,6 +122,7 @@ export const XPayProvider = ({ children, email, customerName, method = 'card' }:
 
   return (
     <XPay 
+      key={method}
       xpay={{
         publishableKey: config.publishableKey,
         accountId: config.accountId,
