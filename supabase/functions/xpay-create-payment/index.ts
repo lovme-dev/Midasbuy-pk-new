@@ -25,6 +25,7 @@ interface PaymentRequest {
   packageId?: string;
   successUrl: string;
   cancelUrl: string;
+  paymentMethodType?: "card" | "easypaisa";
 }
 
 const bytesToHex = (bytes: Uint8Array): string =>
