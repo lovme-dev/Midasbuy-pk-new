@@ -197,20 +197,32 @@ const XPayCardFormInner = forwardRef<XPayCardFormRef, XPayCardFormPropsExtended>
   // Payment options - plain object like the working project
   const paymentOptions = {
     override: true,
-    fields: {
-      creditCard: {
-        placeholder: "1234 1234 1234 1234",
-        label: "Card Number",
-      },
-      exp: {
-        placeholder: "MM/YY",
-        label: "Expiry Date",
-      },
-      cvc: {
-        placeholder: "CVC",
-        label: "Security Code",
-      },
-    },
+    ...(isEasypaisa ? { paymentMethods: ['easypaisa'] } : {}),
+    fields: isEasypaisa
+      ? {
+          mobileNumber: {
+            placeholder: "03XXXXXXXXX",
+            label: "Easypaisa Mobile Number",
+          },
+          cnic: {
+            placeholder: "Last 6 digits of CNIC",
+            label: "CNIC (last 6 digits)",
+          },
+        }
+      : {
+          creditCard: {
+            placeholder: "1234 1234 1234 1234",
+            label: "Card Number",
+          },
+          exp: {
+            placeholder: "MM/YY",
+            label: "Expiry Date",
+          },
+          cvc: {
+            placeholder: "CVC",
+            label: "Security Code",
+          },
+        },
     style: {
       ".input": {
         "font-family": "'Inter', sans-serif",
