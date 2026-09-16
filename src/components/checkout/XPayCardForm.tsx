@@ -173,8 +173,10 @@ const XPayCardFormInner = forwardRef<XPayCardFormRef, XPayCardFormPropsExtended>
   saveCard = false,
   userId,
   onCardSaved,
-  onCardComplete
+  onCardComplete,
+  paymentMethodType = 'card'
 }, ref) => {
+  const isEasypaisa = paymentMethodType === 'easypaisa';
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [isReady, setIsReady] = useState(false);
