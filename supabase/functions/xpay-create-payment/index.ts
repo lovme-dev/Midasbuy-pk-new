@@ -208,6 +208,9 @@ serve(async (req) => {
         original_currency: currency,
         original_amount: body.amount,
       },
+      // XPay expects a SINGLE string here: "card" | "bank" | "token".
+      // Wallets (including Easypaisa) are "bank".
+      payment_method_types: isEasypaisa ? "bank" : "card",
       success_url: successUrl.toString(),
     };
 
@@ -268,7 +271,7 @@ serve(async (req) => {
       .insert({
         user_id: userId || "00000000-0000-0000-0000-000000000000",
         transaction_id: body.orderId,
-        payment_method: "xpay_card",
+        payment_method: isEasypaisa ? "xpay_easypaisa" : "xpay_card",
         status: "pending",
         price: userOriginalAmount,           // Original user amount (e.g., 50 RUB)
         currency_code: userOriginalCurrency, // Original user currency (e.g., "RUB")
