@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { supabase } from '@/integrations/supabase/client';
+import { isBotVisitor } from '@/utils/botDetection';
 
 // Function to get visitor IP address
 async function getVisitorIP(): Promise<string | null> {
@@ -16,6 +17,7 @@ async function getVisitorIP(): Promise<string | null> {
 // Track analytics visit
 async function trackAnalyticsVisit() {
   try {
+    if (isBotVisitor()) return;
     const ip = await getVisitorIP();
     if (!ip) return;
 

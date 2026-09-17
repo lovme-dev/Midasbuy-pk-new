@@ -2,12 +2,16 @@ import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
+import { isBotVisitor } from '@/utils/botDetection';
 
 export function usePageTracking() {
   const location = useLocation();
   const { user } = useAuth();
 
   useEffect(() => {
+    // Skip automated/crawler traffic so analytics reflect real people only
+    if (isBotVisitor()) return;
+
     // Generate or get session ID
     let sessionId = sessionStorage.getItem('analytics_session');
     if (!sessionId) {
