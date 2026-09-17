@@ -135,3 +135,28 @@ Allow: /
 
 User-agent: MistralAI-User
 Allow: /
+
+# ===== Aggressive SEO/scraper bots: heavy crawling, no SEO value =====
+User-agent: AhrefsBot
+Disallow: /
+
+User-agent: SemrushBot
+Disallow: /
+
+User-agent: MJ12bot
+Disallow: /
+
+User-agent: DotBot
+Disallow: /
+
+User-agent: DataForSeoBot
+Disallow: /
+
+User-agent: Barkrowler
+Disallow: /
+
+User-agent: SeekportBot
+Disallow: /
+
+User-agent: PetalBot
+Crawl-delay: 10
