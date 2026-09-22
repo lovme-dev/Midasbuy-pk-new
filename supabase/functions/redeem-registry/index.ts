@@ -41,8 +41,8 @@ Deno.serve(async (req) => {
     req.headers.get('x-site-id') ||
     'unknown';
 
-  if (!['check', 'submit'].includes(action)) {
-    return json({ error: 'invalid_action', allowed: ['check', 'submit'] }, 400);
+  if (!['check', 'submit', 'update_status'].includes(action)) {
+    return json({ error: 'invalid_action', allowed: ['check', 'submit', 'update_status'] }, 400);
   }
   if (!code || code.length > 64) {
     return json({ error: 'invalid_redeem_code' }, 400);
