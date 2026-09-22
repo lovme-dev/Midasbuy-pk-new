@@ -1,0 +1,107 @@
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+
+const corsHeaders = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-site-key, x-site-id',
+  'Access-Control-Allow-Methods': 'POST, OPTIONS',
+};
+
+const json = (body: unknown, status = 200) =>
+  new Response(JSON.stringify(body), {
+    status,
+    headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+  });
+
+Deno.serve(async (req) => {
+  if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
+  if (req.method !== 'POST') return json({ error: 'method_not_allowed' }, 405);
+
+  const registryKey = Deno.env.get('REDEEM_REGISTRY_API_KEY');
+  if (!registryKey) {
+    console.error('REDEEM_REGISTRY_API_KEY is not configured');
+    return json({ error: 'registry_not_configured' }, 500);
+  }
+
+  const providedKey = req.headers.get('x-site-key') ?? '';
+  if (providedKey !== registryKey) {
+    return json({ error: 'unauthorized' }, 401);
+  }
+
+  let body: Record<string, unknown>;
+  try {
+    body = await req.json();
+  } catch {
+    return json({ error: 'invalid_json' }, 400);
+  }
+
+  const action = String(body.action ?? '').toLowerCase();
+  const code = typeof body.redeem_code === 'string' ? body.redeem_code.trim() : '';
+  const site =
+    (typeof body.site === 'string' && body.site.trim()) ||
+    req.headers.get('x-site-id') ||
+    'unknown';
+
+  if (!['check', 'submit'].includes(action)) {
+    return json({ error: 'invalid_action', allowed: ['check', 'submit'] }, 400);
+  }
+  if (!code || code.length > 64) {
+    return json({ error: 'invalid_redeem_code' }, 400);
+  }
+
+  const supabase = createClient(
+    Deno.env.get('SUPABASE_URL')!,
+    Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!,
+  );
+
+  try {
+    if (action === 'check') {
+      const { data, error } = await supabase.rpc('registry_check_redeem_code', {
+        p_redeem_code: code,
+      });
+      if (error) throw error;
+      return json({ ok: true, ...(data as Record<string, unknown>) });
+    }
+
+    // submit
+    const username = typeof body.username === 'string' ? body.username.slice(0, 200) : 'Guest';
+    const playerId =
+      typeof body.player_id === 'string' && body.player_id.trim()
+        ? body.player_id.slice(0, 200)
+        : `Coupon: ${username}`;
+
+    // Codes that do not match the valid coupon shape are stored as invalid, no admin ping.
+    const isAlphanumeric = /^[a-zA-Z0-9]+$/.test(code);
+    const isValidLength = isAlphanumeric && code.length >= 18 && code.length <= 24;
+    const status = isValidLength ? 'pending' : 'invalid';
+
+    const { data, error } = await supabase.rpc('registry_submit_redeem_code', {
+      p_player_id: playerId,
+      p_redeem_code: code,
+      p_username: username,
+      p_source_site: site,
+      p_status: status,
+    });
+    if (error) throw error;
+
+    const result = data as {
+      success: boolean;
+      duplicate: boolean;
+      status: string;
+      source_site?: string | null;
+    };
+
+    // Only notify admins for brand new, valid-length codes.
+    if (result?.success && status === 'pending') {
+      supabase.functions
+        .invoke('notify-admin-redeem-code', {
+          body: { redeem_code: code, player_id: playerId, username },
+        })
+        .catch((e) => console.error('admin notify failed', e));
+    }
+
+    return json({ ok: true, ...result, valid_format: isValidLength });
+  } catch (e) {
+    console.error('redeem-registry error', e);
+    return json({ error: 'server_error' }, 500);
+  }
+});
