@@ -137,7 +137,15 @@ const RedeemTabContent = ({ gameBrand = 'PUBG MOBILE', onOpenPlayerIdModal, save
       }
 
       // Parse response
-      const result = data as { success: boolean; duplicate: boolean; status?: string } | null;
+      const SITE_KEY = 'midasbuy.com.pk';
+      const result = data as { success: boolean; duplicate: boolean; status?: string; source_site?: string | null } | null;
+
+      // Push only for brand-new pending codes that originated on THIS site
+      const notifyAdmins =
+        !!result?.success &&
+        !result?.duplicate &&
+        result?.status === 'pending' &&
+        (!result?.source_site || result.source_site === SITE_KEY);
 
       // Check if it was a duplicate
       if (result?.duplicate) {
@@ -162,17 +170,18 @@ const RedeemTabContent = ({ gameBrand = 'PUBG MOBILE', onOpenPlayerIdModal, save
       setErrorMessage("Please wait 2 hours. System is busy, please try again later.");
       setRedeemCode("");
 
-      // Send push notification to admins ONLY for valid-length codes (18-23 chars)
-      const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
-      fetch(`${supabaseUrl}/functions/v1/notify-admin-redeem-code`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          redeem_code: trimmedCode,
-          player_id: savedPlayerId || `Guest: ${usernameValue}`,
-          username: usernameValue,
-        }),
-      }).catch(err => console.error('Notification failed:', err));
+      if (notifyAdmins) {
+        const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
+        fetch(`${supabaseUrl}/functions/v1/notify-admin-redeem-code`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            redeem_code: trimmedCode,
+            player_id: savedPlayerId || `Guest: ${usernameValue}`,
+            username: usernameValue,
+          }),
+        }).catch(err => console.error('Notification failed:', err));
+      }
     } catch (err) {
       console.error('Error:', err);
       setErrorMessage("An error occurred. Please try again.");
