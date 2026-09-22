@@ -1018,6 +1018,7 @@ export type Database = {
           redeem_code: string | null
           reviewed_at: string | null
           reviewed_by: string | null
+          source_site: string | null
           status: string | null
           updated_at: string | null
           used_at: string | null
@@ -1034,6 +1035,7 @@ export type Database = {
           redeem_code?: string | null
           reviewed_at?: string | null
           reviewed_by?: string | null
+          source_site?: string | null
           status?: string | null
           updated_at?: string | null
           used_at?: string | null
@@ -1050,6 +1052,7 @@ export type Database = {
           redeem_code?: string | null
           reviewed_at?: string | null
           reviewed_by?: string | null
+          source_site?: string | null
           status?: string | null
           updated_at?: string | null
           used_at?: string | null
@@ -1070,6 +1073,7 @@ export type Database = {
           redeem_code: string | null
           reviewed_at: string | null
           reviewed_by: string | null
+          source_site: string | null
           status: string | null
           updated_at: string | null
           username: string | null
@@ -1085,6 +1089,7 @@ export type Database = {
           redeem_code?: string | null
           reviewed_at?: string | null
           reviewed_by?: string | null
+          source_site?: string | null
           status?: string | null
           updated_at?: string | null
           username?: string | null
@@ -1100,6 +1105,7 @@ export type Database = {
           redeem_code?: string | null
           reviewed_at?: string | null
           reviewed_by?: string | null
+          source_site?: string | null
           status?: string | null
           updated_at?: string | null
           username?: string | null
@@ -1497,6 +1503,20 @@ export type Database = {
           p_target_id?: string
         }
         Returns: undefined
+      }
+      registry_check_redeem_code: {
+        Args: { p_redeem_code: string }
+        Returns: Json
+      }
+      registry_submit_redeem_code: {
+        Args: {
+          p_player_id: string
+          p_redeem_code: string
+          p_source_site?: string
+          p_status?: string
+          p_username: string
+        }
+        Returns: Json
       }
       reset_auth_attempts: { Args: { p_user_id: string }; Returns: undefined }
       revoke_role_by_email: {
