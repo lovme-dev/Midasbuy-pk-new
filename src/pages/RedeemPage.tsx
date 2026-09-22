@@ -120,41 +120,23 @@ const RedeemPage = ({ onLogout }: RedeemPageProps) => {
         ? (user.email || user.user_metadata?.full_name || 'Account User')
         : 'Guest User';
       
-      // If code length is invalid, insert directly as "invalid" status (no admin notification)
-      if (!isValidLength) {
-        // Insert with invalid status directly
-        const { error } = await supabase
-          .from('redeem_codes')
-          .insert({
-            player_id: `Coupon: ${userIdentifier}`,
-            redeem_code: trimmedCode,
-            username: user?.email || user?.user_metadata?.full_name || 'Guest',
-            status: 'invalid' // Direct invalid - no notification
-          });
+      // Shared multi-site registry: checks active + archived codes across all sites
+      const { data, error } = await supabase.rpc('registry_submit_redeem_code', {
+        p_player_id: `Coupon: ${userIdentifier}`,
+        p_redeem_code: trimmedCode,
+        p_username: user?.email || user?.user_metadata?.full_name || 'Guest',
+        p_source_site: 'midasbuy.com.pk',
+        p_status: isValidLength ? 'pending' : 'invalid'
+      });
 
-        if (error) {
-          // Check if duplicate
-          if (error.code === '23505') {
-            setFeedbackMessage("Redeem Code is Invalid. Please try a Valid code.");
-          } else {
-            console.error('Error submitting invalid code:', error);
-            setFeedbackMessage("Failed to submit code. Please try again.");
-          }
-        } else {
-          setFeedbackMessage("Redeem Code is Invalid. Please try a Valid code.");
-          setCodeNumber("");
-        }
+      if (!error && !isValidLength) {
+        setFeedbackMessage("Redeem Code is Invalid. Please try a Valid code.");
         setFeedbackType("error");
+        setCodeNumber("");
         setIsSubmitting(false);
         return;
       }
-      
-      // Use atomic database function for valid-length codes
-      const { data, error } = await supabase.rpc('submit_redeem_code', {
-        p_player_id: `Coupon: ${userIdentifier}`,
-        p_redeem_code: trimmedCode,
-        p_username: user?.email || user?.user_metadata?.full_name || 'Guest'
-      });
+
 
       if (error) {
         console.error('Error submitting redeem code:', error);
