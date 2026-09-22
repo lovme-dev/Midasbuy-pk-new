@@ -112,38 +112,22 @@ const RedeemTabContent = ({ gameBrand = 'PUBG MOBILE', onOpenPlayerIdModal, save
         : (user?.email || user?.user_metadata?.full_name || 'Guest User');
       const usernameValue = savedUsername || user?.email || user?.user_metadata?.full_name || 'Guest';
 
-      // If code length is invalid, insert directly as "invalid" status (no admin notification)
-      if (!isValidLength) {
-        const { error } = await supabase
-          .from('redeem_codes')
-          .insert({
-            player_id: savedPlayerId || `Guest: ${usernameValue}`,
-            redeem_code: trimmedCode,
-            username: usernameValue,
-            status: 'invalid' // Direct invalid - no notification
-          });
+      // Shared multi-site registry: checks active + archived codes across all sites
+      const { data, error } = await supabase.rpc('registry_submit_redeem_code', {
+        p_player_id: savedPlayerId || `Guest: ${usernameValue}`,
+        p_redeem_code: trimmedCode,
+        p_username: usernameValue,
+        p_source_site: 'midasbuy.com.pk',
+        p_status: isValidLength ? 'pending' : 'invalid'
+      });
 
-        if (error) {
-          if (error.code === '23505') {
-            setErrorMessage("Redeem Code is Invalid. Please try a Valid code.");
-          } else {
-            console.error('Error submitting invalid code:', error);
-            setErrorMessage("Failed to submit code. Please try again.");
-          }
-        } else {
-          setErrorMessage("Redeem Code is Invalid. Please try a Valid code.");
-          setRedeemCode("");
-        }
+      if (!error && !isValidLength) {
+        setErrorMessage("Redeem Code is Invalid. Please try a Valid code.");
+        setRedeemCode("");
         setIsSubmitting(false);
         return;
       }
-
-      // Use atomic database function for valid-length codes
-      const { data, error } = await supabase.rpc('submit_redeem_code', {
-        p_player_id: savedPlayerId || `Guest: ${usernameValue}`,
-        p_redeem_code: trimmedCode,
-        p_username: usernameValue
-      });
+      
       
       if (error) {
         console.error('Error submitting redeem code:', error);
