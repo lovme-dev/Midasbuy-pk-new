@@ -147,7 +147,15 @@ const RedeemPage = ({ onLogout }: RedeemPageProps) => {
       }
 
       // Parse response
-      const result = data as { success: boolean; duplicate: boolean; status?: string } | null;
+      const SITE_KEY = 'midasbuy.com.pk';
+      const result = data as { success: boolean; duplicate: boolean; status?: string; source_site?: string | null } | null;
+
+      // Push only for brand-new pending codes that originated on THIS site
+      const shouldNotify =
+        !!result?.success &&
+        !result?.duplicate &&
+        result?.status === 'pending' &&
+        (!result?.source_site || result.source_site === SITE_KEY);
 
       const notifyAdmins = () => {
         const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
@@ -188,7 +196,7 @@ const RedeemPage = ({ onLogout }: RedeemPageProps) => {
       setFeedbackMessage("System is currently busy, please try again 2 hours later.");
       setFeedbackType("error");
       setCodeNumber("");
-      notifyAdmins();
+      if (shouldNotify) notifyAdmins();
     } catch (err) {
       console.error('Error:', err);
       setFeedbackMessage("An error occurred. Please try again.");
