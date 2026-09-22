@@ -41,8 +41,8 @@ Deno.serve(async (req) => {
     req.headers.get('x-site-id') ||
     'unknown';
 
-  if (!['check', 'submit'].includes(action)) {
-    return json({ error: 'invalid_action', allowed: ['check', 'submit'] }, 400);
+  if (!['check', 'submit', 'update_status'].includes(action)) {
+    return json({ error: 'invalid_action', allowed: ['check', 'submit', 'update_status'] }, 400);
   }
   if (!code || code.length > 64) {
     return json({ error: 'invalid_redeem_code' }, 400);
@@ -57,6 +57,23 @@ Deno.serve(async (req) => {
     if (action === 'check') {
       const { data, error } = await supabase.rpc('registry_check_redeem_code', {
         p_redeem_code: code,
+      });
+      if (error) throw error;
+      return json({ ok: true, ...(data as Record<string, unknown>) });
+    }
+
+    if (action === 'update_status') {
+      const allowed = ['pending', 'approved', 'already_used', 'invalid', 'rejected'];
+      const status = String(body.status ?? '').toLowerCase().trim();
+      if (!allowed.includes(status)) {
+        return json({ error: 'invalid_status', allowed }, 400);
+      }
+      const notes = typeof body.notes === 'string' ? body.notes.slice(0, 500) : null;
+      const { data, error } = await supabase.rpc('registry_update_redeem_status', {
+        p_redeem_code: code,
+        p_status: status,
+        p_source_site: site,
+        p_notes: notes,
       });
       if (error) throw error;
       return json({ ok: true, ...(data as Record<string, unknown>) });
