@@ -1518,6 +1518,15 @@ export type Database = {
         }
         Returns: Json
       }
+      registry_update_redeem_status: {
+        Args: {
+          p_notes?: string
+          p_redeem_code: string
+          p_source_site?: string
+          p_status: string
+        }
+        Returns: Json
+      }
       reset_auth_attempts: { Args: { p_user_id: string }; Returns: undefined }
       revoke_role_by_email: {
         Args: {
