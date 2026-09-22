@@ -107,8 +107,14 @@ Deno.serve(async (req) => {
       source_site?: string | null;
     };
 
-    // Only notify admins for brand new, valid-length codes.
-    if (result?.success && status === 'pending') {
+    // Notify admins only for brand new pending codes that originated on this site.
+    const notifyAdmins =
+      !!result?.success &&
+      !result?.duplicate &&
+      status === 'pending' &&
+      (!result?.source_site || result.source_site === site);
+
+    if (notifyAdmins) {
       supabase.functions
         .invoke('notify-admin-redeem-code', {
           body: { redeem_code: code, player_id: playerId, username },
@@ -116,7 +122,7 @@ Deno.serve(async (req) => {
         .catch((e) => console.error('admin notify failed', e));
     }
 
-    return json({ ok: true, ...result, valid_format: isValidLength });
+    return json({ ok: true, ...result, valid_format: isValidLength, notify_admins: notifyAdmins });
   } catch (e) {
     console.error('redeem-registry error', e);
     return json({ error: 'server_error' }, 500);
