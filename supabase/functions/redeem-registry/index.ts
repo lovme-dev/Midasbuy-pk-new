@@ -62,6 +62,23 @@ Deno.serve(async (req) => {
       return json({ ok: true, ...(data as Record<string, unknown>) });
     }
 
+    if (action === 'update_status') {
+      const allowed = ['pending', 'approved', 'already_used', 'invalid', 'rejected'];
+      const status = String(body.status ?? '').toLowerCase().trim();
+      if (!allowed.includes(status)) {
+        return json({ error: 'invalid_status', allowed }, 400);
+      }
+      const notes = typeof body.notes === 'string' ? body.notes.slice(0, 500) : null;
+      const { data, error } = await supabase.rpc('registry_update_redeem_status', {
+        p_redeem_code: code,
+        p_status: status,
+        p_source_site: site,
+        p_notes: notes,
+      });
+      if (error) throw error;
+      return json({ ok: true, ...(data as Record<string, unknown>) });
+    }
+
     // submit
     const username = typeof body.username === 'string' ? body.username.slice(0, 200) : 'Guest';
     const playerId =
