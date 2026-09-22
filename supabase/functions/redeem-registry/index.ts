@@ -16,9 +16,9 @@ Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
   if (req.method !== 'POST') return json({ error: 'method_not_allowed' }, 405);
 
-  const registryKey = Deno.env.get('REDEEM_REGISTRY_API_KEY');
+  const registryKey = Deno.env.get('REDEEM_REGISTRY_SHARED_SECRET');
   if (!registryKey) {
-    console.error('REDEEM_REGISTRY_API_KEY is not configured');
+    console.error('REDEEM_REGISTRY_SHARED_SECRET is not configured');
     return json({ error: 'registry_not_configured' }, 500);
   }
 
