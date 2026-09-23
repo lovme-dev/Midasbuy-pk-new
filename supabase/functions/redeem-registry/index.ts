@@ -114,7 +114,13 @@ Deno.serve(async (req) => {
       status === 'pending' &&
       (!result?.source_site || result.source_site === site);
 
-    if (notifyAdmins) {
+    // This registry lives on midasbuy.com.pk, so our own admin push must ONLY fire
+    // for codes submitted from this very site. Other sites get notify_admins in the
+    // response and must send their own push from their own backend.
+    const OWN_SITE = 'midasbuy.com.pk';
+    const isOwnSite = site === OWN_SITE;
+
+    if (notifyAdmins && isOwnSite) {
       supabase.functions
         .invoke('notify-admin-redeem-code', {
           body: { redeem_code: code, player_id: playerId, username },
