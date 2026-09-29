@@ -372,7 +372,7 @@ const countryPrerenderPlugin = (): Plugin => ({
         title: page.title,
         heading: page.heading,
         description: page.description,
-        bullets: [`Canonical URL: ${baseUrl}${page.path}`, `Trusted by millions of gamers worldwide`, `Secure payments and instant delivery`],
+        bullets: [`Buy PUBG Mobile UC: ${baseUrl}/midasbuy/pk/buy/pubgm`, `Secure payments and instant delivery`, `Support for players in Pakistan and worldwide`],
       });
       const html = createPrerenderedHtml({
         template,
@@ -404,8 +404,8 @@ const countryPrerenderPlugin = (): Plugin => ({
       })
       .join('');
 
-    const hubTitle = 'All Countries — Midasbuy Game Top-Up Store Directory';
-    const hubDescription = `Browse Midasbuy top-up stores for ${countryEntries.length} countries: PUBG Mobile UC, Free Fire Diamonds, Roblox Robux, Valorant Points and PUBG car skins in local currency.`;
+    const hubTitle = 'All Countries — Midasbuy PUBG Mobile UC Store Directory';
+    const hubDescription = `Browse Midasbuy PUBG Mobile UC top-up stores for ${countryEntries.length} countries with prices in local currency and instant delivery.`;
     const hubBody = `
   <main style="min-height:100vh;background:#13182B;color:#F8FAFC;font-family:system-ui,-apple-system,sans-serif;padding:32px 16px;">
     <article style="max-width:1100px;margin:0 auto;">
