@@ -170,7 +170,6 @@ const buildRichCountryBody = (content: PrerenderContent, canonicalUrl: string) =
         </ul>
       </nav>
       <p style="margin:0;font-size:13px;line-height:1.7;color:rgba(248,250,252,.5);">${escapeHtml(content.keywordLine)}</p>
-      <link rel="canonical" href="${escapeHtml(canonicalUrl)}">
     </article>
   </main>`;
 
@@ -328,6 +327,9 @@ const countryPrerenderPlugin = (): Plugin => ({
           description: section.description,
           bullets: [...section.bullets, `Main UC store: ${baseUrl}/midasbuy/${lowerCode}/buy/pubgm`],
         });
+        // Section pages are thin templated variants (only the country name changes).
+        // Keep them crawlable for link equity but out of the index to avoid
+        // scaled near-duplicate content diluting the main store pages.
         const sectionHtml = createPrerenderedHtml({
           template,
           lang: country.language || 'en',
@@ -335,7 +337,7 @@ const countryPrerenderPlugin = (): Plugin => ({
           description: section.description,
           canonicalUrl: `${baseUrl}${sectionPath}`,
           body: sectionBody,
-        });
+        }).replace(/<meta\s+name="robots"\s+content="[^"]*"\s*\/?>/i, '<meta name="robots" content="noindex, follow">');
         const sectionDir = path.resolve(`dist/midasbuy/${lowerCode}/buy/pubgm/${section.slug}`);
         fs.mkdirSync(sectionDir, { recursive: true });
         fs.writeFileSync(path.join(sectionDir, 'index.html'), sectionHtml, 'utf8');
@@ -347,13 +349,22 @@ const countryPrerenderPlugin = (): Plugin => ({
 
     // Prerender static info pages with unique titles/descriptions
     const staticPages: Array<{ path: string; title: string; description: string; heading: string }> = [
-      { path: '/about-midasbuy', title: 'About Midasbuy - Official Gaming Top-Up Store | Midasbuy', description: 'Learn about Midasbuy, the official global gaming top-up store for PUBG Mobile UC, Free Fire Diamonds and more.', heading: 'About Midasbuy' },
-      { path: '/cookie-policy', title: 'Cookie Policy | Midasbuy', description: 'Read the Midasbuy cookie policy to understand how we use cookies on our gaming top-up store.', heading: 'Cookie Policy' },
-      { path: '/customer-reviews', title: 'Customer Reviews | Midasbuy', description: 'Read genuine customer reviews and ratings for Midasbuy gaming top-up services worldwide.', heading: 'Customer Reviews' },
-      { path: '/help-center', title: 'Help Center - Support & FAQs | Midasbuy', description: 'Get help with PUBG UC top-ups, Free Fire diamonds, payments and order issues at the Midasbuy Help Center.', heading: 'Help Center' },
+      { path: '/about-midasbuy', title: 'About Midasbuy - Official PUBG Mobile UC Top-Up Store', description: 'Learn about Midasbuy, the PUBG Mobile UC top-up store for Pakistan and worldwide players with secure payments and instant delivery.', heading: 'About Midasbuy' },
+      { path: '/cookie-policy', title: 'Cookie Policy | Midasbuy', description: 'Read the Midasbuy cookie policy to understand how we use cookies on our PUBG Mobile UC store.', heading: 'Cookie Policy' },
+      { path: '/customer-reviews', title: 'Customer Reviews | Midasbuy', description: 'Read genuine customer reviews and ratings for Midasbuy PUBG Mobile UC top-up services.', heading: 'Customer Reviews' },
+      { path: '/help-center', title: 'Help Center - Support & FAQs | Midasbuy', description: 'Get help with PUBG Mobile UC top-ups, redeem codes, payments and order issues at the Midasbuy Help Center.', heading: 'Help Center' },
       { path: '/privacy-policy', title: 'Privacy Policy | Midasbuy', description: 'Read the Midasbuy privacy policy to understand how we protect your personal data.', heading: 'Privacy Policy' },
-      { path: '/security', title: 'Security - Safe Gaming Top-Ups | Midasbuy', description: 'Learn how Midasbuy keeps your payments and personal data secure during gaming top-ups.', heading: 'Security at Midasbuy' },
+      { path: '/security', title: 'Security - Safe PUBG UC Top-Ups | Midasbuy', description: 'Learn how Midasbuy keeps your payments and personal data secure during PUBG Mobile UC top-ups.', heading: 'Security at Midasbuy' },
       { path: '/pubg-accounts', title: 'PUBG Mobile Accounts for Sale | Midasbuy', description: 'Browse verified PUBG Mobile accounts available on Midasbuy with secure delivery.', heading: 'PUBG Mobile Accounts' },
+      { path: '/blogs', title: 'PUBG Mobile Guides, News & UC Tips | Midasbuy Blog', description: 'Read PUBG Mobile guides, UC top-up tips, redeem code help and the latest news on the Midasbuy blog.', heading: 'Midasbuy Blog' },
+      { path: '/faqs', title: 'FAQs - PUBG Mobile UC Top Up Questions | Midasbuy', description: 'Answers to common questions about buying PUBG Mobile UC, payment methods, delivery time, refunds and redeem codes on Midasbuy.', heading: 'Frequently Asked Questions' },
+      { path: '/contact-us', title: 'Contact Midasbuy Support | Midasbuy', description: 'Contact Midasbuy customer support for help with PUBG Mobile UC orders, payments and redeem codes.', heading: 'Contact Us' },
+      { path: '/press', title: 'Press & Media | Midasbuy', description: 'Press information, brand assets and media contact for Midasbuy, the PUBG Mobile UC top-up store.', heading: 'Press & Media' },
+      { path: '/careers', title: 'Careers at Midasbuy', description: 'Explore career opportunities at Midasbuy and help build a better PUBG Mobile top-up experience.', heading: 'Careers' },
+      { path: '/partners', title: 'Partners | Midasbuy', description: 'Partner with Midasbuy to reach PUBG Mobile players with secure UC top-ups and payment solutions.', heading: 'Partners' },
+      { path: '/terms-of-service', title: 'Terms of Service | Midasbuy', description: 'Read the Midasbuy terms of service for buying PUBG Mobile UC and using our website.', heading: 'Terms of Service' },
+      { path: '/refund-policy', title: 'Refund Policy | Midasbuy', description: 'Read the Midasbuy refund policy for PUBG Mobile UC orders, failed payments and cancellations.', heading: 'Refund Policy' },
+      { path: '/copyright-notice', title: 'Copyright Notice | Midasbuy', description: 'Copyright and trademark notice for the Midasbuy website.', heading: 'Copyright Notice' },
     ];
 
     for (const page of staticPages) {
