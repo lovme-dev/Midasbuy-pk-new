@@ -481,6 +481,7 @@ const CountryPubgPage = ({ onLogout }: CountryPubgPageProps) => {
         productStructuredData={productStructuredData}
         breadcrumbSchema={breadcrumbSchema}
         alternateUrls={allAlternateUrls}
+        noIndex={!!activeSection}
       />
       
       <FAQSchema faqs={countryFAQs} />

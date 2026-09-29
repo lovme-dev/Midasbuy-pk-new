@@ -14,6 +14,7 @@ interface AdvancedSEOHelmetProps {
   breadcrumbSchema?: object;
   websiteSchema?: object;
   organizationSchema?: object;
+  noIndex?: boolean;
 }
 
 const AdvancedSEOHelmet = ({ 
@@ -29,7 +30,8 @@ const AdvancedSEOHelmet = ({
   jsonLdSchema = [],
   breadcrumbSchema,
   websiteSchema,
-  organizationSchema
+  organizationSchema,
+  noIndex = false
 }: AdvancedSEOHelmetProps) => {
   const baseUrl = "https://www.midasbuy.com.pk";
   const fullCanonicalUrl = canonicalUrl ? `${baseUrl}${canonicalUrl}` : baseUrl;
@@ -44,7 +46,7 @@ const AdvancedSEOHelmet = ({
     "alternateName": ["Midasbuy Official", "Midasbuy Store", "Midasbuy UC", "Middasbuy"],
     "url": baseUrl,
     "identifier": "Midasbuy",
-    "description": "Midasbuy is the #1 official PUBG Mobile UC top-up platform. Buy cheap UC, Free Fire Diamonds, Roblox Robux with instant delivery and secure payments.",
+    "description": "Midasbuy is the #1 official PUBG Mobile UC top-up platform. Buy PUBG Mobile UC with instant delivery and secure payments.",
     "potentialAction": [
       {
         "@type": "SearchAction",
@@ -113,15 +115,15 @@ const AdvancedSEOHelmet = ({
       <meta name="url" content={fullCanonicalUrl} />
       <meta name="identifier-URL" content={fullCanonicalUrl} />
       <meta name="directory" content="submission" />
-      <meta name="category" content="Gaming, PUBG Mobile, Free Fire, BGMI" />
+      <meta name="category" content="Gaming, PUBG Mobile" />
       <meta name="coverage" content="Worldwide" />
       <meta name="target" content="all" />
       <meta name="HandheldFriendly" content="True" />
       <meta name="MobileOptimized" content="320" />
       <meta name="application-name" content="Midasbuy" />
       <meta name="apple-mobile-web-app-title" content="Midasbuy" />
-      <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
-      <meta name="googlebot" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+      <meta name="robots" content={noIndex ? "noindex, follow" : "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"} />
+      <meta name="googlebot" content={noIndex ? "noindex, follow" : "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"} />
       <link id="canonical-link" rel="canonical" href={fullCanonicalUrl} />
 
       {/* Enhanced Brand and Publisher Meta */}
