@@ -401,6 +401,30 @@ const countryPrerenderPlugin = (): Plugin => ({
       fs.writeFileSync(path.resolve(`dist${page.path}.html`), html, 'utf8');
     }
 
+    // ---- Country blog guides (src/data/countryGuides/*.json), full article in HTML ----
+    const guideDir = path.resolve('src/data/countryGuides');
+    for (const file of fs.readdirSync(guideDir).filter((f) => f.endsWith('.json'))) {
+      const g = JSON.parse(fs.readFileSync(path.join(guideDir, file), 'utf8'));
+      const cc = String(g.country).toLowerCase();
+      const gPath = `/blog/${cc}/${g.slug}`;
+      const e = escapeHtml;
+      const body = `<article dir="${g.dir}" lang="${e(g.lang)}" style="max-width:760px;margin:0 auto;padding:24px;font-family:sans-serif;line-height:1.7;color:#e5e7eb;">
+<h1>${e(g.h1)}</h1>
+${g.intro.map((p: string) => `<p>${e(p)}</p>`).join('\n')}
+<p><a href="/midasbuy/${cc}/buy/pubgm">${e(g.ctaText)}</a></p>
+${g.sections.map((s: any) => `<h2>${e(s.h2)}</h2>${s.paragraphs.map((p: string) => `<p>${e(p)}</p>`).join('')}${s.steps?.length ? `<ol>${s.steps.map((x: string) => `<li>${e(x)}</li>`).join('')}</ol>` : ''}`).join('\n')}
+<h2>FAQ</h2>
+${g.faqs.map((f: any) => `<h3>${e(f.q)}</h3><p>${e(f.a)}</p>`).join('\n')}
+<p><a href="/blogs">Midasbuy Blog</a> · <a href="/midasbuy/${cc}/buy/pubgm">${e(g.ctaText)}</a></p>
+</article>`;
+      const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'Article', headline: g.h1, description: g.metaDescription, inLanguage: g.lang, datePublished: g.published, author: { '@type': 'Organization', name: 'Midasbuy' }, publisher: { '@type': 'Organization', name: 'Midasbuy' }, mainEntityOfPage: `${baseUrl}${gPath}` }).replace(/</g, '\\u003c');
+      let html = createPrerenderedHtml({ template, lang: g.lang, title: g.metaTitle, description: g.metaDescription, canonicalUrl: `${baseUrl}${gPath}`, body, extraHead: `<meta name="keywords" content="${e(g.keywords.join(', '))}">\n  <script type="application/ld+json">${ld}</script>` });
+      html = html.replace(/<html lang="([^"]*)">/i, `<html lang="$1" dir="${g.dir}">`).replace(/<meta\s+property="og:type"\s+content="[^"]*"\s*\/?>/i, '<meta property="og:type" content="article">');
+      fs.mkdirSync(path.resolve(`dist/blog/${cc}/${g.slug}`), { recursive: true });
+      fs.writeFileSync(path.resolve(`dist/blog/${cc}/${g.slug}/index.html`), html, 'utf8');
+      fs.writeFileSync(path.resolve(`dist/blog/${cc}/${g.slug}.html`), html, 'utf8');
+    }
+
     // ---- Country hub page: the crawl path Google was missing ----
     const gameList: Array<{ slug: string; label: string }> = [
       { slug: 'pubgm', label: 'PUBG Mobile UC' },

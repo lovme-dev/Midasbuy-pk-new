@@ -7,6 +7,9 @@ https://midasbuy.com.pk/* https://www.midasbuy.com.pk/:splat 301!
 /midasbuy/:cc/buy/:game    /midasbuy/:cc/buy/:game/index.html   200
 /midasbuy/:cc              /midasbuy/:cc/index.html             200
 
+# Country blog guides (prerendered)
+/blog/:cc/:slug            /blog/:cc/:slug/index.html           200
+
 # Static info pages (prerendered)
 /countries                 /countries/index.html                200
 /about-midasbuy            /about-midasbuy/index.html           200

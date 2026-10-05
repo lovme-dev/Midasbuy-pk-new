@@ -71,6 +71,7 @@ const CountryPubgPage = lazy(() => import("./pages/CountryPubgPage"));
 // Roblox/Valorant/HonorOfKings checkout pages removed - now uses popup checkout
 const BlogsPage = lazy(() => import("./pages/BlogsPage"));
 const BlogPostPage = lazy(() => import("./pages/BlogPostPage"));
+const CountryGuidePage = lazy(() => import("./pages/CountryGuidePage"));
 const AboutMidasbuyPage = lazy(() => import("./pages/AboutMidasbuyPage"));
 const IPDetectorPage = lazy(() => import("./pages/IPDetectorPage"));
 const CustomerReviewsPage = lazy(() => import("./pages/CustomerReviewsPage"));
@@ -256,6 +257,7 @@ function AppRoutes() {
       <Route path="/blogs" element={<BlogsPage />} />
       <Route path="/shop/videos" element={<VideosPage onLogout={logout} />} />
       <Route path="/blog/:slug" element={<BlogPostPage />} />
+      <Route path="/blog/:countryCode/:slug" element={<CountryGuidePage />} />
       <Route path="/ip-detector" element={<IPDetectorPage onLogout={logout} />} />
       <Route path="/customer-reviews" element={<CustomerReviewsPage onLogout={logout} />} />
       <Route path="/profile" element={<ProfilePage />} />

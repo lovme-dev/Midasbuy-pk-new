@@ -3,6 +3,8 @@ import { Link } from 'react-router-dom';
 import { Calendar, Clock, User, Tag } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import SEOHelmet from '@/components/SEO/SEOHelmet';
+import { COUNTRY_GUIDES, guidePath } from '@/data/countryGuides';
+import { COUNTRY_DATA } from '@/utils/gameSeoConfigs';
 import { formatDistanceToNow } from 'date-fns';
 
 interface Blog {
@@ -95,56 +97,42 @@ const BlogsPage = () => {
   return (
     <div className="min-h-screen bg-background">
       <SEOHelmet 
-        title="Gaming Blogs & Articles - Midasbuy Pakistan | PUBG Mobile, Free Fire, BGMI Tips"
-        description="Read the latest PUBG Mobile UC guides, Free Fire Diamond tips, BGMI updates, Roblox Robux news and Valorant Points articles from Midasbuy Pakistan. Expert gaming insights for Pakistani players."
-        keywords="gaming blogs pakistan, PUBG Mobile articles, Free Fire tips, BGMI guides, gaming news pakistan, midasbuy blog, roblox robux guide, valorant points tips"
+        title="PUBG Mobile UC Guides by Country | Midasbuy Blog"
+        description="PUBG Mobile UC top-up guides for Pakistan, Russia, Kazakhstan, Uzbekistan, Saudi Arabia, Turkey and more, in each country's own language."
+        keywords="PUBG Mobile UC guide, buy UC, midasbuy blog, UC top up"
         canonicalUrl="/blogs"
-        ogType="article"
         structuredData={{
           "@context": "https://schema.org",
           "@type": "Blog",
-          "name": "Midasbuy Pakistan Gaming Blog",
+          "name": "Midasbuy Blog",
           "url": "https://www.midasbuy.com.pk/blogs",
-          "description": "Expert gaming guides, tips and news for PUBG Mobile UC, Free Fire Diamonds, BGMI, Roblox Robux and Valorant Points buyers in Pakistan.",
-          "publisher": { "@type": "Organization", "name": "Midasbuy Pakistan", "url": "https://www.midasbuy.com.pk" },
-          "breadcrumb": {
-            "@type": "BreadcrumbList",
-            "itemListElement": [
-              { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://www.midasbuy.com.pk/" },
-              { "@type": "ListItem", "position": 2, "name": "Blogs", "item": "https://www.midasbuy.com.pk/blogs" }
-            ]
-          }
+          "blogPost": COUNTRY_GUIDES.map((g) => ({ "@type": "BlogPosting", headline: g.h1, url: `https://www.midasbuy.com.pk${guidePath(g)}`, inLanguage: g.lang })),
         }}
       />
       
       <main className="container mx-auto px-4 py-8">
         <header className="text-center mb-12">
           <h1 className="text-4xl md:text-5xl font-bold text-foreground mb-4">
-            Gaming Blogs & Articles
+            PUBG Mobile UC Guides
           </h1>
           <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-            Stay updated with the latest gaming trends, tips, and exclusive content from the Midasbuy Pakistan community — covering PUBG Mobile UC, Free Fire Diamonds, BGMI, Roblox Robux and Valorant Points.
+            Step-by-step guides to buying PUBG Mobile UC safely, written for players in each country in their own language.
           </p>
         </header>
 
-        {/* Crawler-friendly rich content */}
-        <div className="sr-only">
-          <h2>Latest Gaming Guides from Midasbuy Pakistan</h2>
-          <p>Our editorial team covers PUBG Mobile season updates, Royal Pass leaks, best UC top-up deals in Pakistan, BGMI redeem codes, Free Fire diamond earning tricks, Roblox Robux gift card comparison, Valorant Points region pricing, and Honor of Kings tournaments. Content is refreshed weekly for Pakistani players buying via JazzCash, EasyPaisa, bank transfer, USDT or credit/debit card.</p>
-          <p>Explore related sections: <a href="/pubg-mobile">Buy PUBG Mobile UC</a>, <a href="/free-fire">Free Fire Diamonds</a>, <a href="/bgmi">BGMI UC</a>, <a href="/roblox">Roblox Robux</a>, <a href="/valorant">Valorant Points</a>, <a href="/honor-of-kings">Honor of Kings Tokens</a>, <a href="/customer-reviews">Customer Reviews</a>, <a href="/help-center">Help Center</a>.</p>
-        </div>
-
-        {blogs.length === 0 ? (
-          <div className="text-center py-12">
-            <div className="mb-4">
-              <Calendar className="h-24 w-24 text-muted-foreground mx-auto mb-4" />
-            </div>
-            <h2 className="text-2xl font-semibold text-foreground mb-2">No Articles Yet</h2>
-            <p className="text-muted-foreground">
-              We're working on bringing you amazing gaming content. Check back soon!
-            </p>
+        <section className="mb-12">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {COUNTRY_GUIDES.map((g) => (
+              <Link key={g.country} to={guidePath(g)} dir={g.dir} lang={g.lang} className="block rounded-lg border border-border bg-card p-5 hover:border-primary transition-colors">
+                <p className="mb-1 text-xs uppercase text-muted-foreground" dir="ltr">{COUNTRY_DATA[g.country]?.name}</p>
+                <h2 className="mb-2 font-semibold text-foreground">{g.h1}</h2>
+                <p className="text-sm text-muted-foreground line-clamp-3">{g.excerpt}</p>
+              </Link>
+            ))}
           </div>
-        ) : (
+        </section>
+
+        {blogs.length === 0 ? null : (
           <>
             {/* Tags Filter */}
             {getAllTags().length > 0 && (
