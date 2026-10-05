@@ -1808,12 +1808,7 @@ const MidasCheckoutModal: React.FC<MidasCheckoutModalProps> = ({
                           >
                             <div className="flex items-center justify-between w-full">
                               <div className="flex items-center gap-3">
-                                <img
-                                  src="/lovable-uploads/easypaisa-logo.png"
-                                  alt="Easypaisa"
-                                  className="h-7 w-auto object-contain"
-                                />
-                                <span className="text-white text-sm font-semibold">Easypaisa</span>
+                                <EasyPaisaLogo className="h-8 w-[140px]" />
                               </div>
                               <div className="flex flex-col items-end">
                                 <span className="text-[#F0B90B] font-bold text-sm">

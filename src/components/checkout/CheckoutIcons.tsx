@@ -1,11 +1,15 @@
 import React, { useState } from 'react';
+import easypaisaLogoAsset from '@/assets/easypaisa-official-logo.png.asset.json';
 
-export const EasyPaisaLogo = () => (
-  <div className="w-8 h-8 rounded-full bg-white flex items-center justify-center overflow-hidden">
-    <div className="relative w-5 h-5">
-      <div className="absolute inset-0 bg-green-500 rounded-full opacity-20"></div>
-      <span className="text-[8px] font-bold text-green-700 absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2">ep</span>
-    </div>
+export const EasyPaisaLogo = ({ className = 'h-7 w-[132px]' }: { className?: string }) => (
+  <div className={`flex shrink-0 items-center justify-center overflow-hidden rounded bg-white px-2 py-1 ${className}`}>
+    <img
+      src={easypaisaLogoAsset.url}
+      alt="Easypaisa"
+      className="h-full w-full object-contain"
+      loading="eager"
+      decoding="async"
+    />
   </div>
 );
 
