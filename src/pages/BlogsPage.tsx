@@ -3,6 +3,8 @@ import { Link } from 'react-router-dom';
 import { Calendar, Clock, User, Tag } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import SEOHelmet from '@/components/SEO/SEOHelmet';
+import { COUNTRY_GUIDES, guidePath } from '@/data/countryGuides';
+import { COUNTRY_DATA } from '@/utils/gameSeoConfigs';
 import { formatDistanceToNow } from 'date-fns';
 
 interface Blog {
