@@ -3,6 +3,11 @@ import React, { useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { useToast } from "@/hooks/use-toast";
 import './SocialMediaIcons.css';
+import easypaisaLogoAsset from '@/assets/easypaisa-official-logo.png.asset.json';
+
+const easypaisaLogoUrl = import.meta.env.DEV
+  ? `https://www.midasbuy.com.pk${easypaisaLogoAsset.url}`
+  : easypaisaLogoAsset.url;
 
 const PaymentMethodsCarousel = () => {
   const [imagesLoaded, setImagesLoaded] = useState(0);
@@ -29,7 +34,7 @@ const PaymentMethodsCarousel = () => {
     { src: "/lovable-uploads/pk-jazz.png", alt: "Jazz", link: "#", needsBg: true },
     { src: "/lovable-uploads/pk-creditcards.png", alt: "Credit Cards", link: "#", needsBg: true },
     { src: "/lovable-uploads/pk-telenor.jpeg", alt: "Telenor", link: "#", needsBg: true },
-    { src: "/lovable-uploads/pk-easypaisa.png", alt: "Easypaisa", link: "#", needsBg: true },
+    { src: easypaisaLogoUrl, alt: "Easypaisa", link: "#", needsBg: true },
     { src: "/lovable-uploads/pk-razergold.jpeg", alt: "Razer Gold", link: "#", needsBg: false },
     { src: "/lovable-uploads/pk-jazzcash.png", alt: "JazzCash", link: "#", needsBg: true },
   ];

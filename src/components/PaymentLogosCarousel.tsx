@@ -4,6 +4,11 @@ import { motion } from 'framer-motion';
 import { useResponsive } from '@/hooks/use-mobile';
 import { useToast } from "@/hooks/use-toast";
 import './PaymentLogosCarousel.css';
+import easypaisaLogoAsset from '@/assets/easypaisa-official-logo.png.asset.json';
+
+const easypaisaLogoUrl = import.meta.env.DEV
+  ? `https://www.midasbuy.com.pk${easypaisaLogoAsset.url}`
+  : easypaisaLogoAsset.url;
 
 const PaymentLogosCarousel = () => {
   const { isMobile, isTablet } = useResponsive();
@@ -82,7 +87,7 @@ const PaymentLogosCarousel = () => {
       link: "https://gold.razer.com/" 
     },
     { 
-      src: "/lovable-uploads/64d8c033-d782-423f-b765-28400efa4bb7.png", 
+      src: easypaisaLogoUrl,
       alt: "Easypaisa",
       link: "https://easypaisa.com.pk/" 
     },

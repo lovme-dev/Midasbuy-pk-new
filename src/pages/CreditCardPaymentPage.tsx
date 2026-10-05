@@ -20,6 +20,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import XPayProvider from '@/components/checkout/XPayProvider';
 import XPayCardForm, { XPayCardFormRef } from '@/components/checkout/XPayCardForm';
+import { EasyPaisaLogo } from '@/components/checkout/CheckoutIcons';
 
 interface SavedCard {
   id: string;
@@ -562,7 +563,11 @@ const CreditCardPaymentPage: React.FC = () => {
             {/* CARD INFO CARD */}
             <section className="bg-white rounded-md shadow-sm overflow-hidden mt-3 lg:mt-0">
               <div className="px-4 lg:px-6 py-3 lg:py-4 border-b border-gray-50 bg-gray-50/20">
-                <h2 className="text-[12px] lg:text-[14px] font-bold text-gray-800 tracking-tight uppercase">{isEasypaisa ? 'EASYPAISA INFO' : 'CARD INFO'}</h2>
+                {isEasypaisa ? (
+                  <EasyPaisaLogo className="h-8 w-[150px] border border-gray-100" />
+                ) : (
+                  <h2 className="text-[12px] lg:text-[14px] font-bold text-gray-800 tracking-tight uppercase">CARD INFO</h2>
+                )}
               </div>
 
               {/* Saved Card Option - HIDDEN (Cards are no longer saved/shown) */}
@@ -583,7 +588,7 @@ const CreditCardPaymentPage: React.FC = () => {
                       className="w-4 h-4 accent-blue-600 cursor-pointer" 
                     />
                     <label htmlFor="new" className={`text-[12px] lg:text-[14px] font-bold cursor-pointer ${selectedMethod === 'new' ? 'text-blue-700' : 'text-gray-800'}`}>
-                      {isEasypaisa ? 'Pay with Easypaisa' : 'Add a new card'}
+                      {isEasypaisa ? 'Pay securely' : 'Add a new card'}
                     </label>
                   </div>
                   
