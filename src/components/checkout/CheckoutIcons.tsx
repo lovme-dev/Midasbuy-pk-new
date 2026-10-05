@@ -1,10 +1,14 @@
 import React, { useState } from 'react';
 import easypaisaLogoAsset from '@/assets/easypaisa-official-logo.png.asset.json';
 
+const easypaisaLogoUrl = import.meta.env.DEV
+  ? `https://www.midasbuy.com.pk${easypaisaLogoAsset.url}`
+  : easypaisaLogoAsset.url;
+
 export const EasyPaisaLogo = ({ className = 'h-7 w-[132px]' }: { className?: string }) => (
   <div className={`flex shrink-0 items-center justify-center overflow-hidden rounded bg-white px-2 py-1 ${className}`}>
     <img
-      src={easypaisaLogoAsset.url}
+      src={easypaisaLogoUrl}
       alt="Easypaisa"
       className="h-full w-full object-contain"
       loading="eager"

@@ -6,6 +6,10 @@ import { useToast } from "@/hooks/use-toast";
 import './PaymentLogosCarousel.css';
 import easypaisaLogoAsset from '@/assets/easypaisa-official-logo.png.asset.json';
 
+const easypaisaLogoUrl = import.meta.env.DEV
+  ? `https://www.midasbuy.com.pk${easypaisaLogoAsset.url}`
+  : easypaisaLogoAsset.url;
+
 const PaymentLogosCarousel = () => {
   const { isMobile, isTablet } = useResponsive();
   const containerRef = useRef<HTMLDivElement>(null);
@@ -83,7 +87,7 @@ const PaymentLogosCarousel = () => {
       link: "https://gold.razer.com/" 
     },
     { 
-      src: easypaisaLogoAsset.url,
+      src: easypaisaLogoUrl,
       alt: "Easypaisa",
       link: "https://easypaisa.com.pk/" 
     },
