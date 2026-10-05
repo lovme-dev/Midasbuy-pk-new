@@ -132,8 +132,7 @@ const BlogsPage = () => {
           </div>
         </section>
 
-        {blogs.length === 0 ? null
-        ) : (
+        {blogs.length === 0 ? null : (
           <>
             {/* Tags Filter */}
             {getAllTags().length > 0 && (
