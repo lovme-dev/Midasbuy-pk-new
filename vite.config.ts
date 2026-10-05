@@ -265,6 +265,18 @@ const countryPrerenderPlugin = (): Plugin => ({
         fs.writeFileSync(path.resolve(`dist/midasbuy/${lowerCode}/buy/${game.slug}.html`), gameHtml, 'utf8');
       }
 
+      // Country root (/midasbuy/{cc}) is only a redirect to the store. Serve a tiny
+      // redirect page with canonical → store so Google stops picking the root
+      // (which used to serve the homepage HTML) as canonical over the store page.
+      {
+        const storeUrl = `${baseUrl}/midasbuy/${lowerCode}/buy/pubgm`;
+        const redirectHtml = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Midasbuy ${country.name || code}</title><meta name="robots" content="noindex, follow"><link rel="canonical" href="${storeUrl}"><meta http-equiv="refresh" content="0; url=${storeUrl}"><script>location.replace(${JSON.stringify(`/midasbuy/${lowerCode}/buy/pubgm`)} + location.search)</script></head><body><a href="${storeUrl}">Midasbuy ${country.name || code} PUBG Mobile UC store</a></body></html>`;
+        const rootDir = path.resolve(`dist/midasbuy/${lowerCode}`);
+        fs.mkdirSync(rootDir, { recursive: true });
+        fs.writeFileSync(path.join(rootDir, 'index.html'), redirectHtml, 'utf8');
+        fs.writeFileSync(path.resolve(`dist/midasbuy/${lowerCode}.html`), redirectHtml, 'utf8');
+      }
+
       // Section sub-routes (WOW / Redeem / Shop / Events) get their own indexable page
       const countryName = country.name || code;
       const currency = country.currency || '';
