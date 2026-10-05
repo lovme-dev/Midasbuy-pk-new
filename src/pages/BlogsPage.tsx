@@ -6,6 +6,9 @@ import SEOHelmet from '@/components/SEO/SEOHelmet';
 import { COUNTRY_GUIDES, guidePath } from '@/data/countryGuides';
 import { COUNTRY_DATA } from '@/utils/gameSeoConfigs';
 import { formatDistanceToNow } from 'date-fns';
+import { ArrowRight, Globe2 } from 'lucide-react';
+import { getFlag } from '@/utils/countryFlags';
+import { Button } from '@/components/ui/button';
 
 interface Blog {
   id: string;
@@ -69,7 +72,7 @@ const BlogsPage = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-background">
+      <div className="min-h-screen bg-blog-background">
         <SEOHelmet 
           title="Blogs - Midasbuy" 
           description="Read the latest gaming articles, tips, and news from Midasbuy"
@@ -77,14 +80,14 @@ const BlogsPage = () => {
         />
         <div className="container mx-auto px-4 py-8">
           <div className="animate-pulse">
-            <div className="h-12 bg-muted rounded mb-6"></div>
+            <div className="mb-6 h-12 rounded bg-blog-surface"></div>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {[...Array(6)].map((_, i) => (
-                <div key={i} className="bg-card rounded-lg p-6">
-                  <div className="h-48 bg-muted rounded mb-4"></div>
-                  <div className="h-6 bg-muted rounded mb-2"></div>
-                  <div className="h-4 bg-muted rounded mb-4"></div>
-                  <div className="h-4 bg-muted rounded"></div>
+                <div key={i} className="rounded-md border border-blog-border bg-blog-surface p-6">
+                  <div className="mb-4 h-48 rounded bg-blog-surface-raised"></div>
+                  <div className="mb-2 h-6 rounded bg-blog-surface-raised"></div>
+                  <div className="mb-4 h-4 rounded bg-blog-surface-raised"></div>
+                  <div className="h-4 rounded bg-blog-surface-raised"></div>
                 </div>
               ))}
             </div>
@@ -95,7 +98,7 @@ const BlogsPage = () => {
   }
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-blog-background text-blog-foreground">
       <SEOHelmet 
         title="PUBG Mobile UC Guides by Country | Midasbuy Blog"
         description="PUBG Mobile UC top-up guides for Pakistan, Russia, Kazakhstan, Uzbekistan, Saudi Arabia, Turkey and more, in each country's own language."
@@ -110,23 +113,33 @@ const BlogsPage = () => {
         }}
       />
       
-      <main className="container mx-auto px-4 py-8">
-        <header className="text-center mb-12">
-          <h1 className="text-4xl md:text-5xl font-bold text-foreground mb-4">
+      <main>
+        <header className="border-b border-blog-border bg-blog-surface px-4 py-12 text-center md:py-16">
+          <div className="mx-auto max-w-4xl">
+          <div className="mb-4 flex items-center justify-center gap-2 text-xs font-semibold uppercase text-blog-gold">
+            <Globe2 className="h-4 w-4" aria-hidden="true" /> Country guides
+          </div>
+          <h1 className="mb-4 text-4xl font-bold text-blog-foreground md:text-5xl">
             PUBG Mobile UC Guides
           </h1>
-          <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
+          <p className="mx-auto max-w-2xl text-base leading-7 text-blog-muted md:text-lg">
             Step-by-step guides to buying PUBG Mobile UC safely, written for players in each country in their own language.
           </p>
+          </div>
         </header>
 
+        <div className="container mx-auto px-4 py-10 md:py-14">
         <section className="mb-12">
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
             {COUNTRY_GUIDES.map((g) => (
-              <Link key={g.country} to={guidePath(g)} dir={g.dir} lang={g.lang} className="block rounded-lg border border-border bg-card p-5 hover:border-primary transition-colors">
-                <p className="mb-1 text-xs uppercase text-muted-foreground" dir="ltr">{COUNTRY_DATA[g.country]?.name}</p>
-                <h2 className="mb-2 font-semibold text-foreground">{g.h1}</h2>
-                <p className="text-sm text-muted-foreground line-clamp-3">{g.excerpt}</p>
+              <Link key={g.country} to={guidePath(g)} dir={g.dir} lang={g.lang} className="group flex min-h-56 flex-col rounded-md border border-blog-border bg-blog-surface p-5 transition-colors hover:border-blog-gold/70 hover:bg-blog-surface-raised">
+                <div className="mb-4 flex items-center justify-between" dir="ltr">
+                  <span className="flex items-center gap-2 text-xs font-semibold uppercase text-blog-gold"><span className="text-lg" aria-hidden="true">{getFlag(g.country)}</span>{COUNTRY_DATA[g.country]?.name}</span>
+                  <ArrowRight className="h-4 w-4 text-blog-muted transition-transform group-hover:translate-x-1 group-hover:text-blog-gold" aria-hidden="true" />
+                </div>
+                <h2 className="mb-3 text-lg font-semibold leading-7 text-blog-foreground">{g.h1}</h2>
+                <p className="line-clamp-3 text-sm leading-6 text-blog-muted">{g.excerpt}</p>
+                <span className="mt-auto pt-5 text-xs font-semibold text-blog-gold">Read guide</span>
               </Link>
             ))}
           </div>
@@ -138,28 +151,24 @@ const BlogsPage = () => {
             {getAllTags().length > 0 && (
               <div className="mb-8">
                 <div className="flex flex-wrap gap-2 justify-center">
-                  <button
+                  <Button
+                    size="sm"
+                    variant={selectedTag ? 'outline' : 'default'}
                     onClick={() => setSelectedTag(null)}
-                    className={`px-4 py-2 rounded-full text-sm font-medium transition-colors ${
-                      !selectedTag 
-                        ? 'bg-primary text-primary-foreground' 
-                        : 'bg-muted text-muted-foreground hover:bg-muted/80'
-                    }`}
+                    className={!selectedTag ? 'bg-blog-gold text-blog-gold-foreground hover:bg-blog-gold/90' : 'border-blog-border bg-blog-surface text-blog-muted hover:bg-blog-surface-raised hover:text-blog-foreground'}
                   >
                     All Articles
-                  </button>
+                  </Button>
                   {getAllTags().map((tag) => (
-                    <button
+                    <Button
                       key={tag}
+                      size="sm"
+                      variant={selectedTag === tag ? 'default' : 'outline'}
                       onClick={() => setSelectedTag(tag)}
-                      className={`px-4 py-2 rounded-full text-sm font-medium transition-colors ${
-                        selectedTag === tag 
-                          ? 'bg-primary text-primary-foreground' 
-                          : 'bg-muted text-muted-foreground hover:bg-muted/80'
-                      }`}
+                      className={selectedTag === tag ? 'bg-blog-gold text-blog-gold-foreground hover:bg-blog-gold/90' : 'border-blog-border bg-blog-surface text-blog-muted hover:bg-blog-surface-raised hover:text-blog-foreground'}
                     >
                       {tag}
-                    </button>
+                    </Button>
                   ))}
                 </div>
               </div>
@@ -170,7 +179,7 @@ const BlogsPage = () => {
               {filteredBlogs.map((blog) => (
                 <article 
                   key={blog.id} 
-                  className="bg-card rounded-lg overflow-hidden shadow-lg hover:shadow-xl transition-shadow border"
+                  className="overflow-hidden rounded-md border border-blog-border bg-blog-surface transition-colors hover:border-blog-gold/60"
                 >
                   {blog.featured_image_url && (
                     <div className="aspect-video overflow-hidden">
@@ -184,23 +193,23 @@ const BlogsPage = () => {
                   
                   <div className="p-6">
                     <header className="mb-4">
-                      <h2 className="text-xl font-bold text-foreground mb-2 line-clamp-2">
+                      <h2 className="mb-2 line-clamp-2 text-xl font-bold text-blog-foreground">
                         <Link 
                           to={`/blog/${blog.slug}`}
-                          className="hover:text-primary transition-colors"
+                          className="transition-colors hover:text-blog-gold"
                         >
                           {blog.title}
                         </Link>
                       </h2>
                       
                       {blog.excerpt && (
-                        <p className="text-muted-foreground text-sm line-clamp-3">
+                        <p className="line-clamp-3 text-sm text-blog-muted">
                           {blog.excerpt}
                         </p>
                       )}
                     </header>
 
-                    <div className="flex items-center gap-4 text-xs text-muted-foreground mb-4">
+                    <div className="mb-4 flex flex-wrap items-center gap-4 text-xs text-blog-muted">
                       <div className="flex items-center gap-1">
                         <User className="h-3 w-3" />
                         <span>{blog.author}</span>
@@ -220,14 +229,14 @@ const BlogsPage = () => {
                         {blog.tags.slice(0, 3).map((tag) => (
                           <span 
                             key={tag}
-                            className="inline-flex items-center gap-1 px-2 py-1 bg-muted text-muted-foreground text-xs rounded-full"
+                            className="inline-flex items-center gap-1 rounded bg-blog-surface-raised px-2 py-1 text-xs text-blog-muted"
                           >
                             <Tag className="h-2 w-2" />
                             {tag}
                           </span>
                         ))}
                         {blog.tags.length > 3 && (
-                          <span className="text-xs text-muted-foreground">
+                          <span className="text-xs text-blog-muted">
                             +{blog.tags.length - 3} more
                           </span>
                         )}
@@ -236,7 +245,7 @@ const BlogsPage = () => {
 
                     <Link 
                       to={`/blog/${blog.slug}`}
-                      className="inline-flex items-center text-primary hover:text-primary/80 font-medium text-sm transition-colors"
+                      className="inline-flex items-center text-sm font-medium text-blog-gold transition-colors hover:text-blog-gold/80"
                       aria-label={`Read full article: ${blog.title}`}
                     >
                       Read full article
@@ -247,6 +256,7 @@ const BlogsPage = () => {
             </div>
           </>
         )}
+        </div>
       </main>
     </div>
   );

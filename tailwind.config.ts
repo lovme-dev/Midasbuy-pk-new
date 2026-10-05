@@ -78,6 +78,16 @@ export default {
 					primary: 'hsl(var(--freefire-primary))',
 					secondary: 'hsl(var(--freefire-secondary))',
 					accent: 'hsl(var(--freefire-accent))',
+				},
+				blog: {
+					background: 'hsl(var(--blog-background))',
+					surface: 'hsl(var(--blog-surface))',
+					'surface-raised': 'hsl(var(--blog-surface-raised))',
+					foreground: 'hsl(var(--blog-foreground))',
+					muted: 'hsl(var(--blog-muted))',
+					gold: 'hsl(var(--blog-gold))',
+					'gold-foreground': 'hsl(var(--blog-gold-foreground))',
+					border: 'hsl(var(--blog-border))',
 				}
 			},
 			borderRadius: {
