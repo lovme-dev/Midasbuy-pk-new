@@ -116,6 +116,19 @@ serve(async (req) => {
       }
     }
 
+    // Customers no longer see cancelled/refund orders older than 20 days (admin panel unaffected).
+    if (order) {
+      const st = String(order.status ?? "").toLowerCase();
+      const created = new Date(String(order.created_at ?? "")).getTime();
+      if (
+        ["refund_review", "cancelled", "refunded", "failed"].includes(st) &&
+        Number.isFinite(created) &&
+        Date.now() - created > 20 * 24 * 60 * 60 * 1000
+      ) {
+        order = null;
+      }
+    }
+
     return new Response(JSON.stringify({ success: true, order }), {
       status: 200,
       headers: { ...corsHeaders, "Content-Type": "application/json" },
