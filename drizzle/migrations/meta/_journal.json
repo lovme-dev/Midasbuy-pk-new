@@ -15,6 +15,13 @@
       "when": 1790106331873,
       "tag": "0001_registry_update_redeem_status",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1791360897366,
+      "tag": "0002_hide_old_refund_orders_from_customers",
+      "breakpoints": true
     }
   ]
 }
