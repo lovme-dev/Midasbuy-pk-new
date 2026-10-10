@@ -46,6 +46,7 @@ import {
 } from "@/utils/tiktokTracking";
 import { usePaymentMethodSettings } from "@/hooks/usePaymentMethodSettings";
 import { useUserRole } from "@/hooks/useUserRole";
+import { isWalletPackageEligible } from '../../../supabase/functions/_shared/walletPackagePolicy';
 
 interface MidasCheckoutModalProps {
   open: boolean;
@@ -170,6 +171,17 @@ const MidasCheckoutModal: React.FC<MidasCheckoutModalProps> = ({
 
   // Selected package state
   const [selectedPackage, setSelectedPackage] = useState<UCPackage | null>(packageData);
+  const walletEligible = isPakistan && !isWow && !isShopProduct && !isPubgCar &&
+    selectedPackage !== null && isWalletPackageEligible({
+      id: selectedPackage.id, price: selectedPackage.price, productType,
+    });
+
+  useEffect(() => {
+    if ((selectedMethod === 'easypaisa' && (!walletEligible || !easypaisaEnabled)) ||
+        (selectedMethod === 'jazzcash' && (!walletEligible || !jazzcashEnabled))) {
+      setSelectedMethod(cardEnabled ? 'card' : payfastEnabled ? 'payfast' : binanceEnabled ? 'binance' : '');
+    }
+  }, [walletEligible, easypaisaEnabled, jazzcashEnabled, selectedMethod, cardEnabled, payfastEnabled, binanceEnabled]);
 
   // User Info State
   const [userInfo, setUserInfo] = useState<{id: string, name: string} | null>(null);
@@ -999,6 +1011,7 @@ const MidasCheckoutModal: React.FC<MidasCheckoutModalProps> = ({
   };
 
   const handlePayNow = () => {
+    if ((selectedMethod === 'easypaisa' || selectedMethod === 'jazzcash') && !walletEligible) return;
     if (!userInfo) {
       setShowPlayerIdModal(true);
       return;
@@ -1082,6 +1095,8 @@ const MidasCheckoutModal: React.FC<MidasCheckoutModalProps> = ({
         originalPrice: displayOriginalPrice, // Display original price in user's currency
         pkrOriginalPrice: selectedPackage.originalPrice, // Original price in PKR
         packageIndex // Pass the index to check if it's first 4 packages
+        ,countryCode: countryCode,
+        packageId: selectedPackage.id
       };
       
       console.log('🎮 [Checkout Modal] Saving order info to localStorage:', {
@@ -1797,7 +1812,7 @@ const MidasCheckoutModal: React.FC<MidasCheckoutModalProps> = ({
                       )}
 
                       {/* Easypaisa - Only for Pakistan */}
-                      {isPakistan && easypaisaEnabled && (
+                      {walletEligible && easypaisaEnabled && (
                         <div className="space-y-0">
                           <div
                             onClick={() => setSelectedMethod('easypaisa')}
@@ -1809,7 +1824,7 @@ const MidasCheckoutModal: React.FC<MidasCheckoutModalProps> = ({
                           >
                             <div className="flex items-center justify-between w-full">
                               <div className="flex items-center gap-3">
-                                <EasyPaisaLogo className="h-8 w-[140px]" />
+                                <EasyPaisaLogo className="h-12 w-[132px]" />
                               </div>
                               <div className="flex flex-col items-end">
                                 <span className="text-[#F0B90B] font-bold text-sm">
@@ -1827,7 +1842,7 @@ const MidasCheckoutModal: React.FC<MidasCheckoutModalProps> = ({
                       )}
 
                       {/* JazzCash - Only for Pakistan */}
-                      {isPakistan && jazzcashEnabled && (
+                      {walletEligible && jazzcashEnabled && (
                         <div className="space-y-0">
                           <div
                             onClick={() => setSelectedMethod('jazzcash')}
@@ -1839,7 +1854,7 @@ const MidasCheckoutModal: React.FC<MidasCheckoutModalProps> = ({
                           >
                             <div className="flex items-center justify-between w-full">
                               <div className="flex items-center gap-3">
-                                <span className="text-lg font-extrabold tracking-tight"><span className="text-red-500">Jazz</span><span className="text-amber-400">Cash</span></span>
+                                <JazzCashLogo className="h-12 w-[132px]" />
                               </div>
                               <div className="flex flex-col items-end">
                                 <span className="text-[#F0B90B] font-bold text-sm">
@@ -1934,7 +1949,7 @@ const MidasCheckoutModal: React.FC<MidasCheckoutModalProps> = ({
                         </div>
                       )}
 
-                      {!cardEnabled && !payfastEnabled && !binanceEnabled && !testPaymentEnabled && !(isPakistan && (easypaisaEnabled || jazzcashEnabled)) && (
+                      {!cardEnabled && !payfastEnabled && !binanceEnabled && !testPaymentEnabled && !(walletEligible && (easypaisaEnabled || jazzcashEnabled)) && (
                         <div className="text-center text-gray-400 text-sm py-8 border border-dashed border-[#2a3042] rounded-xl">
                           {t('checkout.noMethods', 'All payment methods are currently disabled. Please check back soon.')}
                         </div>

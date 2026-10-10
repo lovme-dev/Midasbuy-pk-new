@@ -20,7 +20,8 @@ import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import XPayProvider from '@/components/checkout/XPayProvider';
 import XPayCardForm, { XPayCardFormRef } from '@/components/checkout/XPayCardForm';
-import { EasyPaisaLogo } from '@/components/checkout/CheckoutIcons';
+import { EasyPaisaLogo, JazzCashLogo } from '@/components/checkout/CheckoutIcons';
+import { isWalletPackageEligible } from '../../supabase/functions/_shared/walletPackagePolicy';
 
 interface SavedCard {
   id: string;
@@ -33,6 +34,7 @@ interface SavedCard {
 }
 
 interface OrderInfo {
+  countryCode?: string;
   amount: string;
   pkrAmount?: number; // Original PKR price for payment processing
   currency: string;
@@ -167,6 +169,18 @@ const CreditCardPaymentPage: React.FC = () => {
         if (savedOrderInfo) {
           parsedOrderInfo = JSON.parse(savedOrderInfo);
         }
+        if (isEasypaisa && (!parsedOrderInfo ||
+          parsedOrderInfo.countryCode?.toLowerCase() !== 'pk' ||
+          !isWalletPackageEligible({
+            price: Number(parsedOrderInfo.pkrAmount),
+            id: parsedOrderInfo.packageId,
+            productAmount: parsedOrderInfo.productAmount,
+            productType: parsedOrderInfo.productType,
+          }))) {
+          toast.error('Easypaisa and JazzCash are available only for the first four PUBG UC packages.');
+          navigate('/midasbuy/pk/buy/pubgm', { replace: true });
+          return;
+        }
         
         // Check if user is logged in and fetch their saved cards
         const { data: { user } } = await supabase.auth.getUser();
@@ -213,7 +227,7 @@ const CreditCardPaymentPage: React.FC = () => {
     };
 
     loadData();
-  }, [paramsToken]);
+  }, [paramsToken, isEasypaisa, navigate]);
 
   // Reset error and card state when switching to new card method
   useEffect(() => {
@@ -566,9 +580,9 @@ const CreditCardPaymentPage: React.FC = () => {
             <section className="bg-white rounded-md shadow-sm overflow-hidden mt-3 lg:mt-0">
               <div className="px-4 lg:px-6 py-3 lg:py-4 border-b border-gray-50 bg-gray-50/20">
                 {isJazzcash ? (
-                  <h2 className="text-[14px] font-extrabold tracking-tight"><span className="text-red-600">Jazz</span><span className="text-amber-500">Cash</span></h2>
+                  <JazzCashLogo className="h-12 w-[132px]" />
                 ) : isEasypaisa ? (
-                  <EasyPaisaLogo className="h-8 w-[150px] border border-gray-100" />
+                  <EasyPaisaLogo className="h-12 w-[132px]" />
                 ) : (
                   <h2 className="text-[12px] lg:text-[14px] font-bold text-gray-800 tracking-tight uppercase">CARD INFO</h2>
                 )}

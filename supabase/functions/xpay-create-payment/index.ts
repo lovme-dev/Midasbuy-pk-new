@@ -2,6 +2,7 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { createHmac } from "https://deno.land/std@0.177.0/node/crypto.ts";
 import { generateDummyEmail, generateDummyPhone } from "../_shared/orderIdentity.ts";
+import { isWalletPackageEligible } from "../_shared/walletPackagePolicy.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -51,6 +52,13 @@ serve(async (req) => {
     const isJazzcash = walletType === "jazzcash";
     // JazzCash uses the same wallet XPay account (Easypaisa credentials).
     const isEasypaisa = walletType === "easypaisa" || isJazzcash;
+    if (isEasypaisa && (body.currency !== 'PKR' || !isWalletPackageEligible({
+      price: body.amount, productAmount: body.productAmount, productType: body.productType,
+    }))) {
+      return new Response(JSON.stringify({ success: false,
+        error: 'Easypaisa and JazzCash are available only for the first four PUBG UC packages.' }),
+        { status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
+    }
 
     console.log("Payment request received:", {
       orderId: body.orderId,
