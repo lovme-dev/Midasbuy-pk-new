@@ -580,9 +580,9 @@ const CreditCardPaymentPage: React.FC = () => {
             <section className="bg-white rounded-md shadow-sm overflow-hidden mt-3 lg:mt-0">
               <div className="px-4 lg:px-6 py-3 lg:py-4 border-b border-gray-50 bg-gray-50/20">
                 {isJazzcash ? (
-                  <JazzCashLogo className="h-12 w-[132px]" />
+                  <JazzCashLogo className="h-9" />
                 ) : isEasypaisa ? (
-                  <EasyPaisaLogo className="h-12 w-[132px]" />
+                  <EasyPaisaLogo className="h-9" />
                 ) : (
                   <h2 className="text-[12px] lg:text-[14px] font-bold text-gray-800 tracking-tight uppercase">CARD INFO</h2>
                 )}
