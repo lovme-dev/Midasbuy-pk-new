@@ -276,6 +276,7 @@ function AppRoutes() {
       <Route path="/auth/callback" element={<GoogleAuthCallbackPage />} />
       <Route path="/pay/card" element={<CreditCardPaymentPage />} />
       <Route path="/pay/easypaisa" element={<CreditCardPaymentPage />} />
+      <Route path="/pay/jazzcash" element={<CreditCardPaymentPage />} />
       <Route path="/reset-password" element={<ResetPasswordPage />} />
       <Route path="*" element={<NotFound />} />
         </Routes>

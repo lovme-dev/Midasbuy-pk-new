@@ -25,7 +25,7 @@ interface PaymentRequest {
   packageId?: string;
   successUrl: string;
   cancelUrl: string;
-  paymentMethodType?: "card" | "easypaisa";
+  paymentMethodType?: "card" | "easypaisa" | "jazzcash";
 }
 
 const bytesToHex = (bytes: Uint8Array): string =>
@@ -47,7 +47,10 @@ serve(async (req) => {
     const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
 
     const body: PaymentRequest = await req.json();
-    const isEasypaisa = (body.paymentMethodType || "card").toLowerCase() === "easypaisa";
+    const walletType = (body.paymentMethodType || "card").toLowerCase();
+    const isJazzcash = walletType === "jazzcash";
+    // JazzCash uses the same wallet XPay account (Easypaisa credentials).
+    const isEasypaisa = walletType === "easypaisa" || isJazzcash;
 
     console.log("Payment request received:", {
       orderId: body.orderId,
@@ -76,7 +79,7 @@ serve(async (req) => {
         const { data: pm } = await admin
           .from("payment_method_settings")
           .select("enabled")
-          .in("method_key", isEasypaisa ? ["easypaisa"] : ["xpay", "stripe_card"])
+          .in("method_key", isEasypaisa ? [isJazzcash ? "jazzcash" : "easypaisa"] : ["xpay", "stripe_card"])
           .eq("enabled", true)
           .limit(1);
         if (!pm || pm.length === 0) {
@@ -84,7 +87,7 @@ serve(async (req) => {
             JSON.stringify({
               success: false,
               error: isEasypaisa
-                ? "Easypaisa payments are currently disabled by the admin."
+                ? `${isJazzcash ? "JazzCash" : "Easypaisa"} payments are currently disabled by the admin.`
                 : "Card payments are currently disabled by the admin.",
             }),
             { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" } }
@@ -271,7 +274,7 @@ serve(async (req) => {
       .insert({
         user_id: userId || "00000000-0000-0000-0000-000000000000",
         transaction_id: body.orderId,
-        payment_method: isEasypaisa ? "xpay_easypaisa" : "xpay_card",
+        payment_method: isJazzcash ? "xpay_jazzcash" : isEasypaisa ? "xpay_easypaisa" : "xpay_card",
         status: "pending",
         price: userOriginalAmount,           // Original user amount (e.g., 50 RUB)
         currency_code: userOriginalCurrency, // Original user currency (e.g., "RUB")

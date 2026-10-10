@@ -31,7 +31,7 @@ interface XPayCardFormProps {
   onSuccess: (details: any) => void;
   onError: (error: string) => void;
   /** Which XPay account/flow to use. Easypaisa is a wallet on a separate account. */
-  paymentMethodType?: 'card' | 'easypaisa';
+  paymentMethodType?: 'card' | 'easypaisa' | 'jazzcash';
 }
 
 // Easypaisa (wallet) specific messages — never show card copy on this branch
@@ -79,10 +79,11 @@ const getEasypaisaErrorMessage = (errorMessage: string): string => {
 const getFriendlyErrorMessage = (
   errorMessage: string,
   declineCode?: string,
-  method: 'card' | 'easypaisa' = 'card'
+  method: 'card' | 'easypaisa' | 'jazzcash' = 'card'
 ): string => {
-  if (method === 'easypaisa') {
-    return getEasypaisaErrorMessage(errorMessage);
+  if (method === 'easypaisa' || method === 'jazzcash') {
+    const m = getEasypaisaErrorMessage(errorMessage);
+    return method === 'jazzcash' ? m.replace(/Easypaisa/g, 'JazzCash') : m;
   }
 
   const lowerError = errorMessage.toLowerCase();
@@ -176,7 +177,9 @@ const XPayCardFormInner = forwardRef<XPayCardFormRef, XPayCardFormPropsExtended>
   onCardComplete,
   paymentMethodType = 'card'
 }, ref) => {
-  const isEasypaisa = paymentMethodType === 'easypaisa';
+  // JazzCash runs on the same wallet XPay account as Easypaisa.
+  const isEasypaisa = paymentMethodType === 'easypaisa' || paymentMethodType === 'jazzcash';
+  const walletName = paymentMethodType === 'jazzcash' ? 'JazzCash' : 'Easypaisa';
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [isReady, setIsReady] = useState(false);
@@ -198,12 +201,12 @@ const XPayCardFormInner = forwardRef<XPayCardFormRef, XPayCardFormPropsExtended>
   // SDK types only declare card/jazzcash; the live element accepts 'easypaisa'.
   const paymentOptions: any = {
     override: true,
-    ...(isEasypaisa ? { paymentMethods: ['easypaisa'] } : {}),
+    ...(isEasypaisa ? { paymentMethods: [paymentMethodType] } : {}),
     fields: isEasypaisa
       ? {
           mobileNumber: {
             placeholder: "03XXXXXXXXX",
-            label: "Easypaisa Mobile Number",
+            label: `${walletName} Mobile Number`,
           },
           cnic: {
             placeholder: "Last 6 digits of CNIC",
@@ -343,7 +346,7 @@ const XPayCardFormInner = forwardRef<XPayCardFormRef, XPayCardFormPropsExtended>
       };
 
       const confirmResult = await xpay.confirmPayment(
-        isEasypaisa ? "easypaisa" : "card",
+        isEasypaisa ? paymentMethodType : "card",
         clientSecret,
         customer,
         encryptionKey
@@ -401,7 +404,7 @@ const XPayCardFormInner = forwardRef<XPayCardFormRef, XPayCardFormPropsExtended>
         paymentIntentId,
         amount,
         currency,
-        paymentMethod: isEasypaisa ? "Easypaisa" : "Credit Card",
+        paymentMethod: isEasypaisa ? walletName : "Credit Card",
         date: new Date().toLocaleString('en-PK', { 
           dateStyle: 'medium', 
           timeStyle: 'short' 

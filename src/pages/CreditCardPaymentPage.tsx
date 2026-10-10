@@ -92,7 +92,9 @@ const CreditCardPaymentPage: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
   // /pay/easypaisa renders the same flow but on the separate Easypaisa XPay account
-  const isEasypaisa = location.pathname.includes('easypaisa');
+  // /pay/jazzcash uses the same wallet account as Easypaisa
+  const isJazzcash = location.pathname.includes('jazzcash');
+  const isEasypaisa = location.pathname.includes('easypaisa') || isJazzcash;
   const [currentStep, setCurrentStep] = useState<1 | 2 | 3 | 4>(1);
   const [orderExpanded, setOrderExpanded] = useState(false);
   const [selectedMethod, setSelectedMethod] = useState<'saved' | 'new'>('new');
@@ -563,7 +565,9 @@ const CreditCardPaymentPage: React.FC = () => {
             {/* CARD INFO CARD */}
             <section className="bg-white rounded-md shadow-sm overflow-hidden mt-3 lg:mt-0">
               <div className="px-4 lg:px-6 py-3 lg:py-4 border-b border-gray-50 bg-gray-50/20">
-                {isEasypaisa ? (
+                {isJazzcash ? (
+                  <h2 className="text-[14px] font-extrabold tracking-tight"><span className="text-red-600">Jazz</span><span className="text-amber-500">Cash</span></h2>
+                ) : isEasypaisa ? (
                   <EasyPaisaLogo className="h-8 w-[150px] border border-gray-100" />
                 ) : (
                   <h2 className="text-[12px] lg:text-[14px] font-bold text-gray-800 tracking-tight uppercase">CARD INFO</h2>
@@ -614,7 +618,7 @@ const CreditCardPaymentPage: React.FC = () => {
                     >
                       <XPayCardForm
                         ref={xpayFormRef}
-                        paymentMethodType={isEasypaisa ? 'easypaisa' : 'card'}
+                        paymentMethodType={isJazzcash ? 'jazzcash' : isEasypaisa ? 'easypaisa' : 'card'}
                         amount={orderInfo.pkrAmount || convertToPKR(orderInfo.amount, orderInfo.currency || 'PKR')}
                         currency="PKR"
                         originalAmount={parseFloat(orderInfo.amount)}

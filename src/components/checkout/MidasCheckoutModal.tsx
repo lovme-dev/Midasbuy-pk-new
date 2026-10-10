@@ -158,6 +158,7 @@ const MidasCheckoutModal: React.FC<MidasCheckoutModalProps> = ({
   const cardEnabled = isPmEnabled('xpay') || isPmEnabled('stripe_card');
   const payfastEnabled = isPmEnabled('gopayfast') || isPmEnabled('paypro');
   const easypaisaEnabled = isPmEnabled('easypaisa');
+  const jazzcashEnabled = isPmEnabled('jazzcash');
   const binanceEnabled = isPmEnabled('binance');
   const testPaymentEnabled = isAdmin && isPmEnabled('test_payment');
   const [showPriceDetails, setShowPriceDetails] = useState<boolean>(false);
@@ -1019,7 +1020,7 @@ const MidasCheckoutModal: React.FC<MidasCheckoutModalProps> = ({
     }
 
     // Trigger payment based on selected method
-    if (selectedMethod === 'card' || selectedMethod === 'easypaisa') {
+    if (selectedMethod === 'card' || selectedMethod === 'easypaisa' || selectedMethod === 'jazzcash') {
       // Generate unique token and redirect to credit card payment page
       const paramsToken = Date.now().toString() + Math.random().toString(36).substring(2, 15);
       
@@ -1095,7 +1096,7 @@ const MidasCheckoutModal: React.FC<MidasCheckoutModalProps> = ({
       localStorage.setItem('credit_card_order_info', JSON.stringify(orderInfo));
       
       // Redirect to credit card payment page
-      navigate(`/pay/${selectedMethod === 'easypaisa' ? 'easypaisa' : 'card'}?paramsToken=${paramsToken}`);
+      navigate(`/pay/${selectedMethod === 'easypaisa' || selectedMethod === 'jazzcash' ? selectedMethod : 'card'}?paramsToken=${paramsToken}`);
     } else if (selectedMethod === 'payfast') {
       // PayFast (GoPayFast) for Pakistan
       handleGoPayFastSubmit();
@@ -1825,6 +1826,36 @@ const MidasCheckoutModal: React.FC<MidasCheckoutModalProps> = ({
                         </div>
                       )}
 
+                      {/* JazzCash - Only for Pakistan */}
+                      {isPakistan && jazzcashEnabled && (
+                        <div className="space-y-0">
+                          <div
+                            onClick={() => setSelectedMethod('jazzcash')}
+                            className={`relative flex items-center gap-3 p-4 cursor-pointer border-[1.5px] rounded-xl overflow-hidden hover:bg-[#252a3d] ${
+                              selectedMethod === 'jazzcash'
+                                ? 'bg-[#151a2e] border-[#307bf5]'
+                                : 'bg-[#1c2133] border-[#1c2133]'
+                            }`}
+                          >
+                            <div className="flex items-center justify-between w-full">
+                              <div className="flex items-center gap-3">
+                                <span className="text-lg font-extrabold tracking-tight"><span className="text-red-500">Jazz</span><span className="text-amber-400">Cash</span></span>
+                              </div>
+                              <div className="flex flex-col items-end">
+                                <span className="text-[#F0B90B] font-bold text-sm">
+                                  {selectedPackage.price.toLocaleString()} PKR
+                                </span>
+                                {selectedPackage.originalPrice && selectedPackage.originalPrice > selectedPackage.price && (
+                                  <span className="text-gray-500 text-xs line-through">
+                                    {selectedPackage.originalPrice.toLocaleString()} PKR
+                                  </span>
+                                )}
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      )}
+
                       {/* Binance Pay */}
                       {binanceEnabled && (
                       <div className="space-y-0">
@@ -1903,7 +1934,7 @@ const MidasCheckoutModal: React.FC<MidasCheckoutModalProps> = ({
                         </div>
                       )}
 
-                      {!cardEnabled && !payfastEnabled && !binanceEnabled && !testPaymentEnabled && !(isPakistan && easypaisaEnabled) && (
+                      {!cardEnabled && !payfastEnabled && !binanceEnabled && !testPaymentEnabled && !(isPakistan && (easypaisaEnabled || jazzcashEnabled)) && (
                         <div className="text-center text-gray-400 text-sm py-8 border border-dashed border-[#2a3042] rounded-xl">
                           {t('checkout.noMethods', 'All payment methods are currently disabled. Please check back soon.')}
                         </div>
