@@ -1930,7 +1930,8 @@ const MidasCheckoutModal: React.FC<MidasCheckoutModalProps> = ({
                       </div>
                       )}
 
-                      {/* Crypto Payment - all countries */}
+                      {/* Crypto Payment - all countries, except the smallest package */}
+                      {cryptoEligible && (
                       <div className="space-y-0">
                         <div
                           onClick={() => { if (cryptoEnabled) setSelectedMethod('crypto'); }}
