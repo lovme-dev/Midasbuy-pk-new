@@ -178,12 +178,17 @@ const MidasCheckoutModal: React.FC<MidasCheckoutModalProps> = ({
       id: selectedPackage.id, price: selectedPackage.price, productType,
     });
 
+  // Crypto gateway rejects the smallest package (amount below its minimum).
+  const cryptoEligible = selectedPackage !== null &&
+    selectedPackage.id !== '3350uc' && Number(selectedPackage.price) !== 3420;
+
   useEffect(() => {
     if ((selectedMethod === 'easypaisa' && (!walletEligible || !easypaisaEnabled)) ||
-        (selectedMethod === 'jazzcash' && (!walletEligible || !jazzcashEnabled))) {
+        (selectedMethod === 'jazzcash' && (!walletEligible || !jazzcashEnabled)) ||
+        (selectedMethod === 'crypto' && (!cryptoEligible || !cryptoEnabled))) {
       setSelectedMethod(cardEnabled ? 'card' : payfastEnabled ? 'payfast' : binanceEnabled ? 'binance' : '');
     }
-  }, [walletEligible, easypaisaEnabled, jazzcashEnabled, selectedMethod, cardEnabled, payfastEnabled, binanceEnabled]);
+  }, [walletEligible, easypaisaEnabled, jazzcashEnabled, cryptoEligible, cryptoEnabled, selectedMethod, cardEnabled, payfastEnabled, binanceEnabled]);
 
   // User Info State
   const [userInfo, setUserInfo] = useState<{id: string, name: string} | null>(null);
@@ -1014,6 +1019,7 @@ const MidasCheckoutModal: React.FC<MidasCheckoutModalProps> = ({
 
   const handlePayNow = () => {
     if ((selectedMethod === 'easypaisa' || selectedMethod === 'jazzcash') && !walletEligible) return;
+    if (selectedMethod === 'crypto' && !cryptoEligible) return;
     if (!userInfo) {
       setShowPlayerIdModal(true);
       return;
@@ -1925,7 +1931,8 @@ const MidasCheckoutModal: React.FC<MidasCheckoutModalProps> = ({
                       </div>
                       )}
 
-                      {/* Crypto Payment - all countries */}
+                      {/* Crypto Payment - all countries, except the smallest package */}
+                      {cryptoEligible && (
                       <div className="space-y-0">
                         <div
                           onClick={() => { if (cryptoEnabled) setSelectedMethod('crypto'); }}
@@ -1980,6 +1987,7 @@ const MidasCheckoutModal: React.FC<MidasCheckoutModalProps> = ({
                           </div>
                         )}
                       </div>
+                      )}
 
                       {/* Test Payment - Admin Only */}
                       {testPaymentEnabled && (
