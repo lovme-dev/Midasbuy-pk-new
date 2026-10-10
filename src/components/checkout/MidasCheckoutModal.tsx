@@ -1019,6 +1019,7 @@ const MidasCheckoutModal: React.FC<MidasCheckoutModalProps> = ({
 
   const handlePayNow = () => {
     if ((selectedMethod === 'easypaisa' || selectedMethod === 'jazzcash') && !walletEligible) return;
+    if (selectedMethod === 'crypto' && !cryptoEligible) return;
     if (!userInfo) {
       setShowPlayerIdModal(true);
       return;

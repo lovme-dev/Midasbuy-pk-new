@@ -205,6 +205,8 @@ Deno.serve(async (req) => {
       if (!/^[a-z0-9]{2,20}$/.test(code) || !(pkr > 0) || pkr > 10_000_000 || !email.includes("@") || !playerId) {
         return json({ error: "Missing or invalid details." }, 400);
       }
+      // Smallest package (3420 PKR) is below the gateway minimum — not offered for crypto.
+      if (pkr <= 3420) return json({ error: "Crypto Payment is not available for this package. Please choose a larger package or another payment method." }, 400);
       const { data: coin } = await admin.from("crypto_coins").select("*").eq("code", code).maybeSingle();
       if (!coin || !coin.enabled) return json({ error: "This coin is under maintenance." }, 403);
 
