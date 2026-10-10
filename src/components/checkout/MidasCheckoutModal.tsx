@@ -1824,7 +1824,7 @@ const MidasCheckoutModal: React.FC<MidasCheckoutModalProps> = ({
                           >
                             <div className="flex items-center justify-between w-full">
                               <div className="flex items-center gap-3">
-                                <EasyPaisaLogo className="h-12 w-[132px]" />
+                                <EasyPaisaLogo className="h-9" />
                               </div>
                               <div className="flex flex-col items-end">
                                 <span className="text-[#F0B90B] font-bold text-sm">
@@ -1854,7 +1854,7 @@ const MidasCheckoutModal: React.FC<MidasCheckoutModalProps> = ({
                           >
                             <div className="flex items-center justify-between w-full">
                               <div className="flex items-center gap-3">
-                                <JazzCashLogo className="h-12 w-[132px]" />
+                                <JazzCashLogo className="h-9" />
                               </div>
                               <div className="flex flex-col items-end">
                                 <span className="text-[#F0B90B] font-bold text-sm">
