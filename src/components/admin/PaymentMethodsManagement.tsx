@@ -9,6 +9,7 @@ import { toast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
 import { usePaymentMethodSettings, type PaymentMethodSetting } from '@/hooks/usePaymentMethodSettings';
 import { Loader2, Plus, Trash2, CreditCard } from 'lucide-react';
+import CryptoPaymentsAdmin from './CryptoPaymentsAdmin';
 
 const PaymentMethodsManagement = () => {
   const { methods, loading, refresh } = usePaymentMethodSettings();
@@ -85,6 +86,7 @@ const PaymentMethodsManagement = () => {
   };
 
   return (
+    <div className="space-y-6">
     <Card>
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
@@ -167,6 +169,8 @@ const PaymentMethodsManagement = () => {
         </div>
       </CardContent>
     </Card>
+    <CryptoPaymentsAdmin />
+    </div>
   );
 };
 
