@@ -32,6 +32,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useCurrencyFormat, convertPkrToAnyCurrency } from "@/hooks/useCurrencyFormat";
 import { getCountryCurrency } from "@/utils/countryConfigs";
 import BinanceCryptoPayment from "@/components/BinanceCryptoPayment";
+import CryptoPayment from "@/components/checkout/CryptoPayment";
 import binanceLogoFull from "@/assets/binance-logo-full.png";
 import { GuestEmailDialog } from "@/components/GuestEmailDialog";
 import { useNavigate, useParams } from "react-router-dom";
@@ -161,6 +162,7 @@ const MidasCheckoutModal: React.FC<MidasCheckoutModalProps> = ({
   const easypaisaEnabled = isPmEnabled('easypaisa');
   const jazzcashEnabled = isPmEnabled('jazzcash');
   const binanceEnabled = isPmEnabled('binance');
+  const cryptoEnabled = isPmEnabled('crypto');
   const testPaymentEnabled = isAdmin && isPmEnabled('test_payment');
   const [showPriceDetails, setShowPriceDetails] = useState<boolean>(false);
   const [showPlayerIdModal, setShowPlayerIdModal] = useState<boolean>(false);
@@ -1922,6 +1924,62 @@ const MidasCheckoutModal: React.FC<MidasCheckoutModalProps> = ({
                         )}
                       </div>
                       )}
+
+                      {/* Crypto Payment - all countries */}
+                      <div className="space-y-0">
+                        <div
+                          onClick={() => { if (cryptoEnabled) setSelectedMethod('crypto'); }}
+                          className={`relative flex items-center justify-between p-4 rounded-xl border-[1.5px] overflow-hidden ${
+                            cryptoEnabled ? 'cursor-pointer hover:bg-[#252a3d]' : 'opacity-50 cursor-not-allowed'
+                          } ${selectedMethod === 'crypto' ? 'bg-[#151a2e] border-[#307bf5] rounded-b-none border-b-0' : 'bg-[#1c2133] border-[#1c2133]'}`}
+                        >
+                          {!cryptoEnabled && (
+                            <div className="absolute top-0 left-0 bg-orange-600 text-white text-[10px] font-bold px-2 py-[2px] rounded-br-lg z-10">UNDER MAINTENANCE</div>
+                          )}
+                          <div className="mt-4 flex items-center gap-3">
+                            <div className="flex -space-x-2">
+                              {['usdttrc20', 'btc', 'eth'].map((c) => (
+                                <img key={c} src={`https://nowpayments.io/images/coins/${c}.svg`} alt="" className="w-7 h-7 rounded-full bg-[#0f1424]" />
+                              ))}
+                            </div>
+                            <div>
+                              <div className="text-[14px] text-white leading-tight">Crypto Payment</div>
+                              <div className="text-[10px] text-gray-500 mt-0.5">USDT, BTC, ETH and more</div>
+                            </div>
+                          </div>
+                          <div className="mt-4 text-right">
+                            <span className="text-[#F0B90B] font-bold text-sm">{formatPrice(selectedPackage.price)}</span>
+                          </div>
+                        </div>
+                        {selectedMethod === 'crypto' && cryptoEnabled && (
+                          <div className="bg-[#151a2e] border-[1.5px] border-t-0 border-[#307bf5] rounded-b-xl p-4">
+                            {!userInfo ? (
+                              <button type="button" onClick={() => setShowPlayerIdModal(true)} className="w-full h-11 rounded-lg bg-[#307bf5] text-white font-semibold">
+                                {isRoblox ? 'Enter Username first' : 'Enter Player ID first'}
+                              </button>
+                            ) : !(userEmail || guestEmail || quickCheckoutEmail) ? (
+                              <p className="text-sm text-gray-400 text-center">Please log in or enter your email above to pay with crypto.</p>
+                            ) : (
+                              <CryptoPayment
+                                pkrAmount={selectedPackage.price}
+                                displayPrice={formatPrice(selectedPackage.price)}
+                                currencyCode={currencyCode || 'USD'}
+                                orderDetails={{
+                                  productName: getItemName(selectedPackage),
+                                  productType: productType,
+                                  productAmount: getProductAmount(selectedPackage),
+                                  productCode: productCodeValue ?? null,
+                                  playerId: userInfo.id,
+                                  username: userInfo.name,
+                                  packageId: selectedPackage.id,
+                                  customerEmail: userEmail || guestEmail || quickCheckoutEmail || '',
+                                  customerName: userInfo.name,
+                                }}
+                              />
+                            )}
+                          </div>
+                        )}
+                      </div>
 
                       {/* Test Payment - Admin Only */}
                       {testPaymentEnabled && (
