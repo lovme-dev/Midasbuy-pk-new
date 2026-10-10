@@ -23,6 +23,8 @@ import {
   SingleUCIcon 
 } from '@/components/checkout/CheckoutIcons';
 import { useNavigate, useLocation, useParams } from 'react-router-dom';
+import { isWalletPackageEligible } from '../../supabase/functions/_shared/walletPackagePolicy';
+import { usePaymentMethodSettings } from '@/hooks/usePaymentMethodSettings';
 
 interface MidasCheckoutPageProps {
   onLogout?: () => void;
@@ -58,6 +60,17 @@ const MidasCheckoutPage: React.FC<MidasCheckoutPageProps> = ({ onLogout }) => {
     originalPrice: 269,
     currency: 'PKR'
   };
+
+  const { isEnabled } = usePaymentMethodSettings();
+  const walletEligible = isPakistan && isWalletPackageEligible({
+    price: Number(packageData.price), id: packageData.id,
+    productAmount: `${packageData.ucAmount}+${packageData.bonusUC || 0}`,
+  });
+
+  useEffect(() => {
+    if ((selectedMethod === 'easypaisa' && (!walletEligible || !isEnabled('easypaisa'))) ||
+        (selectedMethod === 'jazzcash' && (!walletEligible || !isEnabled('jazzcash')))) setSelectedMethod('card');
+  }, [walletEligible, selectedMethod, isEnabled]);
 
   const handleSavePlayerInfo = () => {
     if (tempId && tempName) {
@@ -357,7 +370,7 @@ const MidasCheckoutPage: React.FC<MidasCheckoutPageProps> = ({ onLogout }) => {
                 </div>
 
                 {/* EasyPaisa - Only visible for Pakistan users */}
-                {isPakistan && (
+                {walletEligible && isEnabled('easypaisa') && (
                   <div 
                     onClick={() => setSelectedMethod('easypaisa')}
                     className={`relative flex items-center gap-3 p-4 rounded-xl cursor-pointer border-[1.5px] overflow-hidden hover:bg-[#252a3d] ${
@@ -370,13 +383,13 @@ const MidasCheckoutPage: React.FC<MidasCheckoutPageProps> = ({ onLogout }) => {
                     </div>
 
                     <div className="mt-4 flex items-center gap-3">
-                        <EasyPaisaLogo />
+                        <EasyPaisaLogo className="h-12 w-[132px]" />
                     </div>
                   </div>
                 )}
 
                 {/* JazzCash - Only visible for Pakistan users */}
-                {isPakistan && (
+                {walletEligible && isEnabled('jazzcash') && (
                   <div 
                     onClick={() => setSelectedMethod('jazzcash')}
                     className={`relative flex items-center gap-3 p-4 rounded-xl cursor-pointer border-[1.5px] overflow-hidden hover:bg-[#252a3d] ${
@@ -389,8 +402,7 @@ const MidasCheckoutPage: React.FC<MidasCheckoutPageProps> = ({ onLogout }) => {
                     </div>
                     
                     <div className="mt-4 flex items-center gap-3">
-                        <JazzCashLogo />
-                        <span className="text-sm font-medium">JazzCash</span>
+                        <JazzCashLogo className="h-12 w-[132px]" />
                     </div>
                   </div>
                 )}

@@ -5,6 +5,11 @@ import { useResponsive } from '@/hooks/use-mobile';
 import { useToast } from "@/hooks/use-toast";
 import './PaymentLogosCarousel.css';
 import easypaisaLogoAsset from '@/assets/easypaisa-official-logo.png.asset.json';
+import jazzcashLogoAsset from '@/assets/jazzcash-new-logo.png.asset.json';
+
+const jazzcashLogoUrl = import.meta.env.DEV
+  ? `https://www.midasbuy.com.pk${jazzcashLogoAsset.url}`
+  : jazzcashLogoAsset.url;
 
 const easypaisaLogoUrl = import.meta.env.DEV
   ? `https://www.midasbuy.com.pk${easypaisaLogoAsset.url}`
@@ -92,7 +97,7 @@ const PaymentLogosCarousel = () => {
       link: "https://easypaisa.com.pk/" 
     },
     { 
-      src: "/lovable-uploads/003a6305-518f-450a-b4c1-2a023cd35475.png", 
+      src: jazzcashLogoUrl, 
       alt: "JazzCash",
       link: "https://jazzcash.com.pk/" 
     },

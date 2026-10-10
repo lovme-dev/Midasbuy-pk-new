@@ -4,6 +4,11 @@ import { useLocation } from 'react-router-dom';
 import { useToast } from "@/hooks/use-toast";
 import './SocialMediaIcons.css';
 import easypaisaLogoAsset from '@/assets/easypaisa-official-logo.png.asset.json';
+import jazzcashLogoAsset from '@/assets/jazzcash-new-logo.png.asset.json';
+
+const jazzcashLogoUrl = import.meta.env.DEV
+  ? `https://www.midasbuy.com.pk${jazzcashLogoAsset.url}`
+  : jazzcashLogoAsset.url;
 
 const easypaisaLogoUrl = import.meta.env.DEV
   ? `https://www.midasbuy.com.pk${easypaisaLogoAsset.url}`
@@ -36,7 +41,7 @@ const PaymentMethodsCarousel = () => {
     { src: "/lovable-uploads/pk-telenor.jpeg", alt: "Telenor", link: "#", needsBg: true },
     { src: easypaisaLogoUrl, alt: "Easypaisa", link: "#", needsBg: true },
     { src: "/lovable-uploads/pk-razergold.jpeg", alt: "Razer Gold", link: "#", needsBg: false },
-    { src: "/lovable-uploads/pk-jazzcash.png", alt: "JazzCash", link: "#", needsBg: true },
+    { src: jazzcashLogoUrl, alt: "JazzCash", link: "#", needsBg: true },
   ];
   
   // Default payment methods for other regions (10 icons)
