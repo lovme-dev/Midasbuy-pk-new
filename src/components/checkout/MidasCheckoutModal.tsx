@@ -1986,6 +1986,7 @@ const MidasCheckoutModal: React.FC<MidasCheckoutModalProps> = ({
                           </div>
                         )}
                       </div>
+                      )}
 
                       {/* Test Payment - Admin Only */}
                       {testPaymentEnabled && (
