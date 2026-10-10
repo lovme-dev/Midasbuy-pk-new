@@ -1094,8 +1094,8 @@ const MidasCheckoutModal: React.FC<MidasCheckoutModalProps> = ({
         discountPercentage,
         originalPrice: displayOriginalPrice, // Display original price in user's currency
         pkrOriginalPrice: selectedPackage.originalPrice, // Original price in PKR
-        packageIndex // Pass the index to check if it's first 4 packages
-        ,countryCode: countryCode,
+        packageIndex, // Pass the index to check if it's first 4 packages
+        countryCode: countryCode,
         packageId: selectedPackage.id
       };
       
