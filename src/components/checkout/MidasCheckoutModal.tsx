@@ -178,12 +178,17 @@ const MidasCheckoutModal: React.FC<MidasCheckoutModalProps> = ({
       id: selectedPackage.id, price: selectedPackage.price, productType,
     });
 
+  // Crypto gateway rejects the smallest package (amount below its minimum).
+  const cryptoEligible = selectedPackage !== null &&
+    selectedPackage.id !== '3350uc' && Number(selectedPackage.price) !== 3420;
+
   useEffect(() => {
     if ((selectedMethod === 'easypaisa' && (!walletEligible || !easypaisaEnabled)) ||
-        (selectedMethod === 'jazzcash' && (!walletEligible || !jazzcashEnabled))) {
+        (selectedMethod === 'jazzcash' && (!walletEligible || !jazzcashEnabled)) ||
+        (selectedMethod === 'crypto' && (!cryptoEligible || !cryptoEnabled))) {
       setSelectedMethod(cardEnabled ? 'card' : payfastEnabled ? 'payfast' : binanceEnabled ? 'binance' : '');
     }
-  }, [walletEligible, easypaisaEnabled, jazzcashEnabled, selectedMethod, cardEnabled, payfastEnabled, binanceEnabled]);
+  }, [walletEligible, easypaisaEnabled, jazzcashEnabled, cryptoEligible, cryptoEnabled, selectedMethod, cardEnabled, payfastEnabled, binanceEnabled]);
 
   // User Info State
   const [userInfo, setUserInfo] = useState<{id: string, name: string} | null>(null);
