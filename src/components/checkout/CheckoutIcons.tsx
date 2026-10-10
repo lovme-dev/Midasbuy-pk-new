@@ -10,21 +10,23 @@ const easypaisaLogoUrl = import.meta.env.DEV
   ? `https://www.midasbuy.com.pk${easypaisaLogoAsset.url}`
   : easypaisaLogoAsset.url;
 
-export const EasyPaisaLogo = ({ className = 'h-7 w-[132px]' }: { className?: string }) => (
-  <div className={`payment-brand-logo flex shrink-0 items-center justify-center overflow-hidden rounded ${className}`}>
+// The white chip shrink-wraps the artwork: the img height is set by className and
+// its width follows the logo's own aspect ratio, so no extra white shows at the sides.
+export const EasyPaisaLogo = ({ className = 'h-9' }: { className?: string }) => (
+  <div className="payment-brand-logo inline-flex shrink-0 items-center justify-center rounded px-2 py-1">
     <img
       src={easypaisaLogoUrl}
       alt="Easypaisa"
-      className="h-full w-full object-contain"
+      className={`w-auto ${className}`}
       loading="eager"
       decoding="async"
     />
   </div>
 );
 
-export const JazzCashLogo = ({ className = 'h-10 w-[132px]' }: { className?: string }) => (
-  <div className={`payment-brand-logo flex shrink-0 items-center justify-center overflow-hidden rounded ${className}`}>
-    <img src={jazzcashLogoUrl} alt="JazzCash" className="h-full w-full object-contain" loading="eager" decoding="async" />
+export const JazzCashLogo = ({ className = 'h-9' }: { className?: string }) => (
+  <div className="payment-brand-logo inline-flex shrink-0 items-center justify-center rounded px-2 py-1">
+    <img src={jazzcashLogoUrl} alt="JazzCash" className={`w-auto ${className}`} loading="eager" decoding="async" />
   </div>
 );
 
