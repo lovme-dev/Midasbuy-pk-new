@@ -1,12 +1,17 @@
 import React, { useState } from 'react';
 import easypaisaLogoAsset from '@/assets/easypaisa-official-logo.png.asset.json';
+import jazzcashLogoAsset from '@/assets/jazzcash-new-logo.png.asset.json';
+
+const jazzcashLogoUrl = import.meta.env.DEV
+  ? `https://www.midasbuy.com.pk${jazzcashLogoAsset.url}`
+  : jazzcashLogoAsset.url;
 
 const easypaisaLogoUrl = import.meta.env.DEV
   ? `https://www.midasbuy.com.pk${easypaisaLogoAsset.url}`
   : easypaisaLogoAsset.url;
 
 export const EasyPaisaLogo = ({ className = 'h-7 w-[132px]' }: { className?: string }) => (
-  <div className={`flex shrink-0 items-center justify-center overflow-hidden rounded bg-white px-2 py-1 ${className}`}>
+  <div className={`payment-brand-logo flex shrink-0 items-center justify-center overflow-hidden rounded ${className}`}>
     <img
       src={easypaisaLogoUrl}
       alt="Easypaisa"
@@ -17,11 +22,9 @@ export const EasyPaisaLogo = ({ className = 'h-7 w-[132px]' }: { className?: str
   </div>
 );
 
-export const JazzCashLogo = () => (
-  <div className="w-8 h-8 rounded bg-white flex items-center justify-center border border-gray-200">
-    <div className="w-6 h-4 bg-red-600 relative">
-      <div className="absolute right-0 top-0 w-2 h-4 bg-yellow-400"></div>
-    </div>
+export const JazzCashLogo = ({ className = 'h-10 w-[132px]' }: { className?: string }) => (
+  <div className={`payment-brand-logo flex shrink-0 items-center justify-center overflow-hidden rounded ${className}`}>
+    <img src={jazzcashLogoUrl} alt="JazzCash" className="h-full w-full object-contain" loading="eager" decoding="async" />
   </div>
 );
 

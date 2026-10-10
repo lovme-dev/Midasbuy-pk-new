@@ -5,6 +5,9 @@
 
 /* Performance optimizations to prevent forced reflows */
 @layer utilities {
+  .payment-brand-logo {
+    background-color: hsl(var(--payment-brand-background));
+  }
   .optimize-animation {
     will-change: transform, opacity;
     transform: translateZ(0);
@@ -22,6 +25,7 @@
  
 @layer base {
   :root {
+    --payment-brand-background: 0 0% 100%;
     --background: 0 0% 100%;
     --foreground: 222.2 84% 4.9%;
 
