@@ -242,6 +242,108 @@ export type Database = {
         }
         Relationships: []
       }
+      crypto_coins: {
+        Row: {
+          code: string
+          display_name: string
+          enabled: boolean
+          needs_memo: boolean
+          network: string
+          sort_order: number
+          updated_at: string
+        }
+        Insert: {
+          code: string
+          display_name: string
+          enabled?: boolean
+          needs_memo?: boolean
+          network: string
+          sort_order?: number
+          updated_at?: string
+        }
+        Update: {
+          code?: string
+          display_name?: string
+          enabled?: boolean
+          needs_memo?: boolean
+          network?: string
+          sort_order?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      crypto_payments: {
+        Row: {
+          actually_paid: number | null
+          created_at: string
+          expires_at: string | null
+          gateway_payment_id: string
+          gateway_status: string
+          id: string
+          notes: string | null
+          order_id: string
+          partial_deadline: string | null
+          pay_address: string
+          pay_amount: number
+          pay_currency: string
+          payin_extra_id: string | null
+          public_order_id: string
+          settled_at: string | null
+          status: string
+          status_token_hash: string
+          updated_at: string
+          usd_amount: number
+          user_amount: number
+          user_currency: string
+        }
+        Insert: {
+          actually_paid?: number | null
+          created_at?: string
+          expires_at?: string | null
+          gateway_payment_id: string
+          gateway_status?: string
+          id?: string
+          notes?: string | null
+          order_id: string
+          partial_deadline?: string | null
+          pay_address: string
+          pay_amount: number
+          pay_currency: string
+          payin_extra_id?: string | null
+          public_order_id: string
+          settled_at?: string | null
+          status?: string
+          status_token_hash: string
+          updated_at?: string
+          usd_amount: number
+          user_amount: number
+          user_currency: string
+        }
+        Update: {
+          actually_paid?: number | null
+          created_at?: string
+          expires_at?: string | null
+          gateway_payment_id?: string
+          gateway_status?: string
+          id?: string
+          notes?: string | null
+          order_id?: string
+          partial_deadline?: string | null
+          pay_address?: string
+          pay_amount?: number
+          pay_currency?: string
+          payin_extra_id?: string | null
+          public_order_id?: string
+          settled_at?: string | null
+          status?: string
+          status_token_hash?: string
+          updated_at?: string
+          usd_amount?: number
+          user_amount?: number
+          user_currency?: string
+        }
+        Relationships: []
+      }
       customer_inquiries: {
         Row: {
           created_at: string
@@ -326,6 +428,24 @@ export type Database = {
           status?: string | null
           subject?: string
           user_id?: string | null
+        }
+        Relationships: []
+      }
+      fx_rates_cache: {
+        Row: {
+          base: string
+          fetched_at: string
+          rates: Json
+        }
+        Insert: {
+          base: string
+          fetched_at?: string
+          rates: Json
+        }
+        Update: {
+          base?: string
+          fetched_at?: string
+          rates?: Json
         }
         Relationships: []
       }
