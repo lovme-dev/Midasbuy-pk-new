@@ -261,7 +261,6 @@ const CountryPubgPage = ({ onLogout }: CountryPubgPageProps) => {
           </a>
         ))}
       </nav>
-      {nativeFingerprintSlot}
     </section>
   );
 

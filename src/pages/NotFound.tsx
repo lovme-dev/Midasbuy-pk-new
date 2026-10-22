@@ -92,12 +92,12 @@ const NotFound = () => {
                 PUBG UC
               </Link>
               <span className="text-gray-500">•</span>
-              <Link to="/midasbuy/buy/freefire" className="text-sm text-midasbuy-blue hover:underline">
-                Free Fire Diamonds
+              <Link to="/midasbuy/pk/buy/pubgm" className="text-sm text-midasbuy-blue hover:underline">
+                PUBG UC Pakistan
               </Link>
               <span className="text-gray-500">•</span>
-              <Link to="/bgmi" className="text-sm text-midasbuy-blue hover:underline">
-                BGMI
+              <Link to="/help-center" className="text-sm text-midasbuy-blue hover:underline">
+                Help Center
               </Link>
             </div>
           </div>
