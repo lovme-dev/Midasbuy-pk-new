@@ -2,6 +2,9 @@
 http://midasbuy.com.pk/* https://www.midasbuy.com.pk/:splat 301!
 https://midasbuy.com.pk/* https://www.midasbuy.com.pk/:splat 301!
 
+# Old pricing URL -> Pakistan UC store
+/pricing                   /midasbuy/pk/buy/pubgm              301
+
 # Serve prerendered country HTML files (build-time generated for SEO)
 # These MUST be matched BEFORE the SPA fallback so Googlebot gets unique HTML
 /midasbuy/:cc/buy/:game    /midasbuy/:cc/buy/:game/index.html   200

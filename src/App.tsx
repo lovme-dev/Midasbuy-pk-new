@@ -191,6 +191,7 @@ function AppRoutes() {
       <Route path="/checkout/:id" element={<PubgMobileRedirect />} />
       <Route path="/thankyou" element={<Navigate to="/thank-you" replace />} />
       <Route path="/events" element={<Navigate to="/" replace />} />
+      <Route path="/pricing" element={<Navigate to="/midasbuy/pk/buy/pubgm" replace />} />
       <Route path="/redeem" element={<RedeemPage onLogout={logout} />} />
       
       {/* PUBG Mobile Purchase Route */}
